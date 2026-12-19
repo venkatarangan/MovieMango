@@ -21,6 +21,8 @@ export default defineConfig({
         background_color: '#FFF8E1',
         display: 'standalone',
         start_url: '/',
+        // Android's Share menu: a shared link or title opens MovieMango (GET to "/" so it also works on a cold start; see src/lib/shared.ts).
+        share_target: { action: '/', method: 'GET', params: { title: 'mm_share_title', text: 'mm_share_text', url: 'mm_share_url' } },
         shortcuts: [
           { name: 'Search', url: '/#/search', icons: [{ src: 'moviemango-logo-192.png', sizes: '192x192' }] },
           { name: 'Tonight’s picks', short_name: 'Tonight', url: '/#/tonight', icons: [{ src: 'moviemango-logo-192.png', sizes: '192x192' }] },

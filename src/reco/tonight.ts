@@ -20,6 +20,7 @@ import { availabilityFrom, resolveProviderIds, type Availability } from '../lib/
 import type { FavPerson } from '../lib/people';
 import { isCustom, type MangoRating, type MediaType, type TitleSnapshot, type UserItem } from '../lib/types';
 import { formatRuntime } from '../lib/format';
+import { withTimeout } from '../lib/guard';
 import { creditCandidates, pickFavourites, PEOPLE_BONUS } from './people';
 import { buildProfile, topGenres, type TasteProfile } from './profile';
 import {
@@ -135,10 +136,6 @@ async function pLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>)
   });
   await Promise.all(workers);
   return out;
-}
-
-function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
-  return Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
 }
 
 function typesFor(input: TonightInput): MediaType[] {

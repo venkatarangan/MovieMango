@@ -12,7 +12,7 @@ const EMAIL_TOKEN = /\S+@\S+\.\S+/g;
 const SITE_SUFFIX = /\s*[-–—|·]\s*(?:imdb|wikipedia|rotten tomatoes|letterboxd|justwatch|tmdb|the movie database|netflix|prime video|jiohotstar|hotstar|sonyliv|zee5)\b.*$/i;
 
 /** One line of a shared snippet: links, emails, wrapping quotes, "(2024)" and "- IMDb" taken off, leaving the title. */
-function tidyLine(line: string): string {
+export function tidyLine(line: string): string {
   return line
     .replace(URL_TOKEN, ' ')
     .replace(EMAIL_TOKEN, ' ')

@@ -23,6 +23,9 @@ I love movies, and not just Indian and Hollywood ones; some of my favourites com
 - **Where to watch**: subscription and free options on India's top 10 services. Posters show small logos of where a title streams, and Library and Discover have a Streaming menu (on my services, a single service, other services, not streaming). Checks are gentle and slow on purpose, and saved so they're free next time.
 - **Lists**: mark titles Watchlist or Watched, and rate them 👎 Not for me, 👍 Liked it or ❤️ Loved it. Every poster has quick ＋ and 👎 buttons, with Undo. Keep up to 50 lists of your own. Sort (name, year, genre, TMDB rating), filter and search any list, on Library, Browse, people and Search pages. Add your own watch link and notes to any saved title.
 - **Discover**: tap a genre for its newest 100 titles (filter by theme, year, language or your services), or tap a name to see everything that actor or director made.
+- **Your year**: in December and January (and under Library → Watched any time), a recap of what you watched, from the dates you marked titles Watched, with a picture card you can share. The picture is drawn on your device and has no posters.
+- **Series order**: a film in a series shows its sister films in release order, with what you've watched.
+- **Share to MovieMango** (Android, installed app): share a link or title from any app to look it up.
 - **Mangoidiots reviews**: read the review and rating inside the app.
 - **TV progress**: tick episodes or whole seasons and see what's next.
 - **Your own titles**: add films and shows that aren't on TMDB, like old TV serials or home videos.

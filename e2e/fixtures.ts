@@ -108,6 +108,8 @@ function tmdb(path: string, search: URLSearchParams) {
     const p = page(ids);
     return typed[1] === 'tv' ? { ...p, results: p.results.map((r) => ({ ...r, name: r.title, title: undefined, first_air_date: r.release_date, release_date: undefined })) } : p;
   }
+  // Franchise: films 101 and 102 belong to "Starfall Collection" (103 has no date yet).
+  if (path === '/collection/500') return { id: 500, name: 'Starfall Collection', parts: [{ ...title(102), release_date: '2019-06-01' }, { ...title(101), release_date: '2015-06-01' }, { ...title(103), release_date: '' }] };
   if (path.startsWith('/find/')) return { movie_results: [title(105)], tv_results: [] };
   if (path.startsWith('/search') && search.get('query')?.includes('zzz')) return page([]);
   // Multi-search with people: a name query ("Meera") ranks the person first, then a film they are in.
@@ -142,6 +144,7 @@ function tmdb(path: string, search: URLSearchParams) {
       keywords: { keywords: [] },
       external_ids: { wikidata_id: 'Q1' },
       recommendations: page([160, 161, 162, 163, 164, 165, 166]),
+      ...(m[1] === 'movie' && (id === 101 || id === 102) ? { belongs_to_collection: { id: 500, name: 'Starfall Collection', poster_path: null } } : {}),
     };
   }
   return null;
@@ -253,6 +256,50 @@ export async function seedOnboarded(page: Page, extra: Record<string, unknown> =
         open.onerror = () => reject(open.error);
       }),
     extra,
+  );
+  await page.reload();
+}
+
+export type FailMode = 500 | 429 | 'abort' | 'badjson' | 'empty';
+
+/**
+ * Makes requests matching `pattern` fail the given way. Call it AFTER mockApis: the route registered last wins.
+ * `emptyBody` is what 'empty' returns (the endpoint's empty shape).
+ */
+export async function failRoute(page: Page, pattern: string | RegExp, mode: FailMode, emptyBody: unknown = {}) {
+  await page.route(pattern, (route) => {
+    if (mode === 'abort') return route.abort('failed');
+    if (mode === 'badjson') return route.fulfill({ status: 200, contentType: 'application/json', body: '{not json' });
+    if (mode === 'empty') return route.fulfill({ json: emptyBody });
+    return route.fulfill({ status: mode, contentType: 'application/json', body: '{}' });
+  });
+}
+
+/** Collects uncaught page errors (and unhandled-rejection console errors). Assert it equals [] at the end. */
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /Unhandled|Uncaught/.test(m.text())) errors.push(m.text());
+  });
+  return errors;
+}
+
+/** Writes saved titles straight into the app's IndexedDB (call after seedOnboarded), then reloads. */
+export async function seedItems(page: Page, items: Record<string, unknown>[]) {
+  await page.evaluate(
+    (rows) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('moviemango');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('items', 'readwrite');
+          for (const r of rows) tx.objectStore('items').put(r);
+          tx.oncomplete = () => (open.result.close(), resolve());
+          tx.onerror = () => reject(tx.error);
+        };
+        open.onerror = () => reject(open.error);
+      }),
+    items,
   );
   await page.reload();
 }

@@ -19,6 +19,7 @@ import { everythingToText, listToText, safeFilename } from '../lib/exportText';
 import { listsToMarkdown } from '../lib/markdown';
 import { departmentLabel } from '../lib/people';
 import { MAX_CUSTOM_LISTS, type UserItem } from '../lib/types';
+import { recapYear } from '../lib/yearRecap';
 
 const VIEWS = ['watchlist', 'watched', 'loved', 'notforme'] as const;
 const EMPTY: Record<string, { emoji?: string; text: string }> = {
@@ -53,6 +54,11 @@ function BuiltinList({ list }: { list: string }) {
     );
   return (
     <>
+      {list === 'watched' && (
+        <Button component={RouterLink} to="/year" size="small" color="inherit" sx={{ mb: 1, mr: 1 }}>
+          🎬 Your {recapYear()} in films →
+        </Button>
+      )}
       {NOTE[list] && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
           {NOTE[list]}

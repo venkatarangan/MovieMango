@@ -2,13 +2,14 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import CasinoRoundedIcon from '@mui/icons-material/CasinoRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import { Autocomplete, Avatar, Box, Button, Card, CardContent, CircularProgress, InputAdornment, Skeleton, TextField, Typography } from '@mui/material';
+import { Autocomplete, Avatar, Box, Button, Card, CardActionArea, CardContent, CircularProgress, InputAdornment, Skeleton, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router';
 import { img, mediaTypeOf, searchMulti, snapshotFromList, type TmdbListItem } from '../api/tmdb';
 import { ErrorNote, SectionTitle } from '../components/common';
 import PosterCard, { Poster, PosterRow } from '../components/PosterCard';
+import SafeBoundary from '../components/SafeBoundary';
 import { QuickActions } from '../components/TitleActions';
 import { PlayButtons } from '../components/WhereToWatch';
 import { useAllItems, useShowsInProgress } from '../db/items';
@@ -22,6 +23,7 @@ import { serviceByKey } from '../lib/providers';
 import { fillSlots } from '../lib/slots';
 import type { MediaType, TitleSnapshot, UserItem } from '../lib/types';
 import { favouritesShelf, languageShelf, randomShelf, streamingNow, worldShelf } from '../reco/home';
+import { buildRecap, recapSeason, recapYear } from '../lib/yearRecap';
 import { partOfDay } from '../reco/moods';
 import type { Pick } from '../reco/tonight';
 import { ensureTonightRun, hiddenKeys, useTonightState, validRun } from '../reco/tonightState';
@@ -368,6 +370,30 @@ function LanguageOfWeek({ settings, hidden }: { settings: Settings; hidden: Set<
   );
 }
 
+/** From 1 Dec to 31 Jan: a card linking to the year recap, once there's something to recap. */
+function YearCard({ items }: { items: UserItem[] }) {
+  const now = new Date();
+  const year = recapYear(now);
+  const count = useMemo(() => (recapSeason(now) ? buildRecap(items, year, { includeBulk: false }).count : 0), [items, year]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!count) return null;
+  return (
+    <Card variant="outlined" sx={{ borderRadius: '20px', mt: 3 }}>
+      <CardActionArea component={RouterLink} to="/year" sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5, justifyContent: 'flex-start' }}>
+        <Typography sx={{ fontSize: 28 }}>🎬</Typography>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography sx={{ fontWeight: 600 }}>
+            Your {year} in films: {count} title{count === 1 ? '' : 's'}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            See your year, and share it as a picture
+          </Typography>
+        </Box>
+        <ArrowForwardRoundedIcon color="action" />
+      </CardActionArea>
+    </Card>
+  );
+}
+
 function ContinueWatching() {
   const shows = useShowsInProgress();
   const list = [...(shows ?? [])].sort((a, b) => Number(!a.nextEpisode) - Number(!b.nextEpisode)).slice(0, SHELF_SIZE);
@@ -406,6 +432,10 @@ export default function Home() {
       <SearchHero />
 
       <FeelingLucky settings={settings} items={items} />
+
+      <SafeBoundary name="year-card">
+        <YearCard items={items} />
+      </SafeBoundary>
 
       <ContinueWatching />
       <StreamingShelf settings={settings} items={items} />

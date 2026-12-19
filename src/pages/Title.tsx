@@ -14,6 +14,8 @@ import { ErrorNote, SectionTitle } from '../components/common';
 import CustomTitleView from '../components/CustomTitleView';
 import { useEngine } from '../components/EngineContext';
 import EpisodeTracker from '../components/EpisodeTracker';
+import FranchiseRow from '../components/FranchiseRow';
+import SafeBoundary from '../components/SafeBoundary';
 import MyNotes from '../components/MyNotes';
 import ListActions from '../components/ListActions';
 import { MangoBadge } from '../components/Mango';
@@ -201,6 +203,12 @@ function TmdbTitle() {
       <SectionTitle>Where to watch in India</SectionTitle>
       <WhereToWatch availability={availability} title={snap.title} myServices={settings.services} justWatchLink={region?.link} myLink={item?.watchLink} />
       <MyNotes snap={snap} />
+
+      {type === 'movie' && d.belongs_to_collection && (
+        <SafeBoundary name="franchise">
+          <FranchiseRow collection={d.belongs_to_collection} currentId={id} />
+        </SafeBoundary>
+      )}
 
       {type === 'tv' && <EpisodeTracker snap={snap} show={d} />}
 

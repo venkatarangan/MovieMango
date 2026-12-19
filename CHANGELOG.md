@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-19)
+
+- **Your year in films.** A recap of what you watched this year: titles, films and shows, about how many hours of films, your top genres and languages, a month-by-month strip and the titles you loved. It's on Home in December and January, and under Library → Watched any time (`/year`). It's worked out on your device from the dates you marked titles Watched, so it says plainly what it left out: titles added in bulk (an import or the first-run "tap 10 you love", which all carry the moment you added them, not when you watched), with a switch to include them, and watched titles with no date.
+- **Share your year as a picture.** "Share as image" opens your phone's share sheet (or downloads a PNG on a computer). The picture is drawn on your device from text, colours and the MovieMango logo only: no posters, and nothing is uploaded.
+- **Series order.** A film that belongs to a series shows "Part 2 of 3" and the films of the series in release order, with what you've watched, on your watchlist, your rating and "Coming 2027" for those not out yet. One lookup per series, saved for 30 days. If it can't be fetched, the section just isn't there.
+- **Share to MovieMango (Android).** With the app installed, MovieMango shows up in the Share menu: share a link or title from YouTube, IMDb, WhatsApp or anywhere and it opens the title or a search. TMDB and IMDb links go straight to the title. iPhone and iPad don't offer this for web apps. (After updating, Chrome may take a day or a reopen to add MovieMango to the Share menu.)
+- Under the hood: new sections are wrapped so a failed lookup hides the section instead of showing an error, and there are tests that break each lookup on purpose (server error, rate limit, no network, bad data, empty answer). Privacy page and `privacy.html` list the new usage counts (year recap opened and picture shared, Share menu used; never what was shown or shared).
+
 ## 0.7.1 (2026-12-19)
 
 - Every poster now shows TMDB's rating at the end of its caption (for example "2019 · ★ 7.4"), on every list: Library, Browse, person pages, Search, Home and Tonight pickers. Before, it showed only while a list was sorted by rating. Titles with no votes show none.

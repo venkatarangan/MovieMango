@@ -20,11 +20,13 @@ const ListPage = lazy(() => import('./pages/ListPage'));
 const Person = lazy(() => import('./pages/Person'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Reviews = lazy(() => import('./pages/Reviews'));
+const Shared = lazy(() => import('./pages/Shared'));
 const Search = lazy(() => import('./pages/Search'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 const Title = lazy(() => import('./pages/Title'));
 const Tonight = lazy(() => import('./pages/Tonight'));
 const Welcome = lazy(() => import('./pages/Welcome'));
+const Year = lazy(() => import('./pages/Year'));
 import { createAppTheme } from './theme';
 
 const queryClient = new QueryClient({
@@ -83,6 +85,7 @@ export default function App() {
                     <Route element={<Layout />}>
                       <Route path="/" element={<RequireSetup><Home /></RequireSetup>} />
                       <Route path="/tonight" element={<RequireSetup><Tonight /></RequireSetup>} />
+                      <Route path="/shared" element={<RequireSetup><Shared /></RequireSetup>} />
                       <Route path="/search" element={<RequireSetup><Search /></RequireSetup>} />
                       <Route path="/title/:type/:id" element={<RequireSetup><Title /></RequireSetup>} />
                       <Route path="/browse/:type" element={<RequireSetup><Browse /></RequireSetup>} />
@@ -90,6 +93,7 @@ export default function App() {
                       <Route path="/library" element={<RequireSetup><Library /></RequireSetup>} />
                       <Route path="/list/:listId" element={<RequireSetup><ListPage /></RequireSetup>} />
                       <Route path="/import" element={<RequireSetup><Import /></RequireSetup>} />
+                      <Route path="/year" element={<RequireSetup><Year /></RequireSetup>} />
                       <Route path="/reviews" element={<RequireSetup><Reviews /></RequireSetup>} />
                       <Route path="/settings" element={<SettingsPage />} />
                       <Route path="/about" element={<About />} />

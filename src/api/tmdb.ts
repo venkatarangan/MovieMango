@@ -96,6 +96,15 @@ export interface TmdbDetails extends TmdbListItem {
   external_ids?: { imdb_id?: string | null; wikidata_id?: string | null };
   recommendations?: TmdbPage;
   similar?: TmdbPage;
+  /** Movies only: the series this film belongs to. */
+  belongs_to_collection?: { id: number; name: string; poster_path?: string | null } | null;
+}
+
+export interface TmdbCollection {
+  id: number;
+  name: string;
+  overview?: string;
+  parts: TmdbListItem[];
 }
 
 /** v4 "API Read Access Token" is a long JWT; v3 "API Key" is 32 hex chars. Either works. */
@@ -304,6 +313,11 @@ export async function getRecommendations(type: MediaType, id: number, page = 1):
 
 export function discover(type: MediaType, params: Record<string, string | number | undefined>) {
   return tmdbGet<TmdbPage>(`/discover/${type}`, { include_adult: 'false', language: TMDB_LANGUAGE, ...params }, 12 * HOUR, { swrMs: 3 * DAY });
+}
+
+/** The films of a series (one call per collection, kept 30 days). */
+export function getCollection(id: number) {
+  return tmdbGet<TmdbCollection>(`/collection/${id}`, { language: TMDB_LANGUAGE }, 30 * DAY, { swrMs: 60 * DAY });
 }
 
 export function getWatchProviderCatalogue(type: MediaType, region: string) {
