@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-12-19)
+
+- Every poster now shows TMDB's rating at the end of its caption (for example "2019 · ★ 7.4"), on every list: Library, Browse, person pages, Search, Home and Tonight pickers. Before, it showed only while a list was sorted by rating. Titles with no votes show none.
+- To keep the caption on one line on narrow phone cards, "Movie" is left out beside a rating. "Series" stays, so a year alone means a film.
+
 ## 0.7.0 (2026-12-19)
 
 - Sort every list of titles by name, year, genre or TMDB rating. Library tabs and your own lists (their Sort menu gains Name Z–A, Genre and TMDB rating lowest first), genre and other Browse pages, person pages (Acting and Directing) and Search results (trending or results) all have a Sort menu now. Names ignore case and a leading "The", "A" or "An". Titles with no year, no genre or no TMDB rating always come last, whichever way you sort. Nothing changes until you pick one: Browse keeps TMDB's order, person pages stay newest first, Search keeps best match, and each page remembers its choice on this device only (never synced).

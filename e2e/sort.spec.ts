@@ -72,10 +72,10 @@ test('Library: sort by name, year, genre and TMDB rating; remembered; missing da
   expect(await names(page)).toEqual(['Alpha Quest', 'The Zebra Run', 'Beta Cut', 'An Echo', 'Home Video']);
   await pick(page, 'Genre');
   expect(await names(page)).toEqual(['Beta Cut', 'Alpha Quest', 'The Zebra Run', 'An Echo', 'Home Video']);
-  expect((await cards(page)).some((c) => c.caption.includes('★'))).toBe(false); // the rating is only shown while sorting by it
+  // The TMDB rating is on every card whatever the sort; "Movie" is dropped beside it, unrated titles keep it.
+  expect((await cards(page)).map((c) => c.caption)).toEqual(['2020 · Movie', '1995 · ★ 8.1', '2001 · ★ 6.5', 'Movie', 'Custom']); // the last is the custom title's chip
   await pick(page, 'TMDB rating: highest first');
   expect(await names(page)).toEqual(['Alpha Quest', 'The Zebra Run', 'Beta Cut', 'An Echo', 'Home Video']);
-  // The sorted-by value is visible on each card; unrated titles show none.
   expect((await cards(page)).map((c) => /★ ([\d.]+)/.exec(c.caption)?.[1] ?? null)).toEqual(['8.1', '6.5', null, null, null]);
   await pick(page, 'TMDB rating: lowest first');
   expect(await names(page)).toEqual(['The Zebra Run', 'Alpha Quest', 'Beta Cut', 'An Echo', 'Home Video']);

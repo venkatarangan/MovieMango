@@ -7,7 +7,7 @@ import { Link as RouterLink } from 'react-router';
 import { img } from '../api/tmdb';
 import { titleHue } from '../lib/custom';
 import type { FoundService } from '../lib/streaming';
-import { ratingOf } from '../lib/sortTitles';
+import { caption } from '../lib/caption';
 import { isCustom, type TitleSnapshot } from '../lib/types';
 import { StreamingBadge, useCheckWhenVisible } from './Streaming';
 import { QuickActions, useSavedItem } from './TitleActions';
@@ -45,9 +45,10 @@ export function Poster({ path, title, width = '100%', original }: { path?: strin
  * A poster linking to the title, with ＋ and 👎 on its corner. `onClick` cards (pickers) get no corner buttons.
  * Service logos come from saved streaming info; `streaming="check"` also asks TMDB once the poster has been
  * on screen a moment (Library, Browse). `streamHint` is a service known to carry it (Browse filter).
- * `showRating` adds "★ 7.4" (TMDB's average) to the caption; lists turn it on while sorted by rating.
+ * The caption ends with "★ 7.4" (TMDB's average) when the title has votes. To keep it on one line on narrow phone cards,
+ * a plain "Movie" is dropped then ("Series" stays, so a bare year means a film).
  */
-export default function PosterCard({ snap, subtitle, onClick, actions = !onClick, streaming = 'show', streamHint, showRating }: { snap: TitleSnapshot; subtitle?: string; onClick?: () => void; actions?: boolean; streaming?: 'check' | 'show' | 'off'; streamHint?: FoundService; showRating?: boolean }) {
+export default function PosterCard({ snap, subtitle, onClick, actions = !onClick, streaming = 'show', streamHint }: { snap: TitleSnapshot; subtitle?: string; onClick?: () => void; actions?: boolean; streaming?: 'check' | 'show' | 'off'; streamHint?: FoundService }) {
   const saved = useSavedItem(snap);
   const disliked = saved?.rating === 'dislike';
   const ref = useRef<HTMLDivElement>(null);
@@ -78,7 +79,7 @@ export default function PosterCard({ snap, subtitle, onClick, actions = !onClick
           {snap.title}
         </Typography>
         <Typography variant="caption" color="text.secondary">
-          {[subtitle ?? [snap.year, snap.type === 'tv' ? 'Series' : 'Movie'].filter(Boolean).join(' · '), showRating && ratingOf(snap) ? `★ ${ratingOf(snap)!.toFixed(1)}` : ''].filter(Boolean).join(' · ')}
+          {caption(snap, subtitle)}
         </Typography>
       </CardActionArea>
       {actions && <QuickActions snap={snap} />}

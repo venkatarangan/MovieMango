@@ -292,7 +292,7 @@ export default function Browse() {
             <Box data-loading={results.isPlaceholderData || undefined} sx={{ opacity: results.isPlaceholderData ? 0.5 : 1, transition: 'opacity .2s' }}>
               <PosterGrid>
                 {titles.map((s) => (
-                  <PosterCard key={s.tmdbId} snap={s} subtitle={[s.year, languageName(s.originalLanguage)].filter(Boolean).join(' · ')} streaming="check" streamHint={data.hint} showRating={order === 'tmdb' || order === 'tmdbAsc'} />
+                  <PosterCard key={s.tmdbId} snap={s} subtitle={[s.year, languageName(s.originalLanguage)].filter(Boolean).join(' · ')} streaming="check" streamHint={data.hint} />
                 ))}
               </PosterGrid>
             </Box>

@@ -207,7 +207,7 @@ export default function Person() {
           {shown.length ? (
             <PosterGrid>
               {shown.map((c) => (
-                <PosterCard key={c.key} snap={c.snap} streaming="check" showRating={order === 'tmdb' || order === 'tmdbAsc'} subtitle={[c.date ? c.date.slice(0, 4) : 'Upcoming', c.snap.type === 'tv' ? 'Series' : '', c.role].filter(Boolean).join(' · ')} />
+                <PosterCard key={c.key} snap={c.snap} streaming="check" subtitle={[c.date ? c.date.slice(0, 4) : 'Upcoming', c.snap.type === 'tv' ? 'Series' : '', c.role].filter(Boolean).join(' · ')} />
               ))}
             </PosterGrid>
           ) : (

@@ -99,7 +99,7 @@ export default function Search() {
           )}
           <PosterGrid>
             {found.map(({ r, snap }) => (
-              <PosterCard key={`${snap.type}:${r.id}`} snap={snap} showRating={order === 'tmdb' || order === 'tmdbAsc'} subtitle={[snap.year, snap.type === 'tv' ? 'Series' : 'Movie', languageName(r.original_language)].filter(Boolean).join(' · ')} />
+              <PosterCard key={`${snap.type}:${r.id}`} snap={snap} subtitle={[snap.year, snap.type === 'tv' ? 'Series' : 'Movie', languageName(r.original_language)].filter(Boolean).join(' · ')} />
             ))}
           </PosterGrid>
           {!peopleFirst && <PeopleRow people={people} />}

@@ -203,7 +203,7 @@ export default function ListView({ viewKey, items, defaultSort = 'added', action
       {shown.length ? (
         <PosterGrid>
           {shown.map((i) => (
-            <PosterCard key={i.key} snap={i} streaming="check" showRating={view.sort === 'tmdb' || view.sort === 'tmdbAsc'} />
+            <PosterCard key={i.key} snap={i} streaming="check" />
           ))}
         </PosterGrid>
       ) : (
