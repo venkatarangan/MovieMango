@@ -3,23 +3,20 @@ import { Box, Button, Card, CardContent, Dialog, DialogContent, DialogTitle, Ico
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { db } from '../db';
 import { useSettings, type Settings } from '../db/settings';
 import { quietly, withTimeout } from '../lib/guard';
 import { serviceByKey } from '../lib/providers';
-import { diffSnap, serviceNames, snapFrom, type Snap } from '../lib/streamDiff';
-import { lsGet, lsRemove, lsSet, ttlGet, ttlSet } from '../lib/ttlStore';
+import { serviceNames } from '../lib/streamDiff';
+import { lsRemove } from '../lib/ttlStore';
 import type { UserItem } from '../lib/types';
 import { useSlots } from '../lib/useSlots';
+import { DIGEST_KEY, updateDigest, type DigestLine } from '../reco/digest';
+import { ingestDigest, ingestNew, rememberNew } from '../reco/reminders';
 import { inTheatres, newOnYourServices } from '../reco/whatsNew';
 import PosterCard from './PosterCard';
 import Shelf from './Shelf';
 
 const SHELF_SIZE = 15;
-const SNAP_KEY = 'mm.streamSnap';
-const SNAP_AT_KEY = 'mm.streamSnapAt';
-const DIGEST_KEY = 'mm.streamDigest';
-const DIGEST_TTL_MS = 7 * 24 * 3600_000;
 const keyOf = (s: { type: string; tmdbId: number }) => `${s.type}:${s.tmdbId}`;
 
 /** "📺 New on your services": films that came to streaming in India in the last month, on your services. Hidden when nothing matches or anything fails. */
@@ -33,6 +30,14 @@ export function NewOnServicesRow({ settings, hidden }: { settings: Settings; hid
     staleTime: Infinity,
   });
   const list = useSlots(query.data ?? [], (x) => keyOf(x.snap), hidden, SHELF_SIZE);
+  // Remember the newest few for the inbox (at most 3 a day are added; see reco/reminders.ts).
+  const found = query.data;
+  useEffect(() => {
+    if (!found?.length) return;
+    const titles = found.map((x) => ({ key: keyOf(x.snap), title: x.snap.title, services: x.services }));
+    rememberNew(titles);
+    void ingestNew(titles, hidden);
+  }, [found]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Shelf title="📺 New on your services" note="Came to streaming in India in the last 30 days, on your services." empty={!list.length}>
       {list.map((x) => (
@@ -60,31 +65,6 @@ export function InTheatresRow({ settings, hidden }: { settings: Settings; hidden
       ))}
     </Shelf>
   );
-}
-
-interface DigestLine {
-  key: string;
-  title: string;
-  kind: 'arrived' | 'left';
-  services: string[];
-}
-
-/** What changed for your saved titles since the last time Home opened. Kept (and shown) for a week, or until dismissed. */
-async function updateDigest(items: UserItem[], mine: string[]): Promise<DigestLine[]> {
-  const rows = await db.streaming.toArray();
-  const next = snapFrom(new Map(rows.map((r) => [r.key, r])), items);
-  const prev = lsGet<Snap>(SNAP_KEY);
-  const { arrived, left } = diffSnap(prev, next, mine);
-  lsSet(SNAP_KEY, next);
-  lsSet(SNAP_AT_KEY, Date.now());
-  const titleOf = new Map(items.map((i) => [i.key, i.title]));
-  const lines: DigestLine[] = [
-    ...arrived.map((c) => ({ ...c, kind: 'arrived' as const, title: titleOf.get(c.key) ?? c.key })),
-    ...left.map((c) => ({ ...c, kind: 'left' as const, title: titleOf.get(c.key) ?? c.key })),
-  ];
-  if (lines.length) ttlSet(DIGEST_KEY, lines, DIGEST_TTL_MS);
-  const kept = ttlGet<DigestLine[]>(DIGEST_KEY);
-  return Array.isArray(kept) ? kept.filter((l) => l && typeof l.key === 'string' && Array.isArray(l.services)) : [];
 }
 
 const lineText = (l: DigestLine) => (l.kind === 'arrived' ? ` is now on ${serviceNames(l.services)}` : ` left ${serviceNames(l.services)}`);
@@ -116,6 +96,7 @@ export function StreamDigest({ items }: { items: UserItem[] }) {
     let off = false;
     void quietly(async () => {
       const found = await updateDigest(first.current, mine);
+      void ingestDigest(found);
       if (!off) setLines(found);
     }, undefined);
     return () => {

@@ -12,7 +12,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['opensearch.xml', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon-180.png', 'moviemango-logo.svg'],
+      includeAssets: ['opensearch.xml', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon-180.png', 'moviemango-logo.svg', 'bg-check.js'],
       manifest: {
         name: 'MovieMango',
         short_name: 'MovieMango',
@@ -35,6 +35,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Optional Android background check for new episodes (public/bg-check.js, switched on in Settings → Reminders).
+        importScripts: ['bg-check.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
         // The WebLLM engine (~6 MB) is only needed by people who choose Qwen; cache it on first use instead.
         globIgnores: ['**/assets/web-llm-*.js'],

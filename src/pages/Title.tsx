@@ -18,6 +18,7 @@ import SafeBoundary from '../components/SafeBoundary';
 import MyNotes from '../components/MyNotes';
 import ListActions from '../components/ListActions';
 import { MangoBadge } from '../components/Mango';
+import OtherRatings from '../components/OtherRatings';
 import PosterCard, { Poster, PosterRow, ScrollRow } from '../components/PosterCard';
 import ReviewReader from '../components/ReviewReader';
 import ShareButton from '../components/ShareButton';
@@ -171,6 +172,9 @@ function TmdbTitle() {
               <Chip key={g.id} size="small" label={g.name} variant="outlined" clickable component={RouterLink} to={`/browse/${type}?genre=${g.id}`} />
             ))}
           </Box>
+          <SafeBoundary name="other-ratings">
+            <OtherRatings type={type} id={id} />
+          </SafeBoundary>
           {directors.length > 0 && (
             <Typography variant="body2" sx={{ mt: 1.5 }}>
               {type === 'tv' ? 'Created by' : 'Directed by'}{' '}

@@ -32,7 +32,7 @@ export function mergePayloads(local: SyncPayload, remote: SyncPayload | null): S
   const localWins = local.settingsUpdatedAt >= remote.settingsUpdatedAt;
   const [winner, loser] = localWins ? [local.settings, remote.settings] : [remote.settings, local.settings];
   const settings: Partial<SyncedSettings> = { ...loser, ...winner };
-  for (const k of ['tmdbToken', 'geminiKey'] as const) if (!settings[k] && loser[k]) settings[k] = loser[k];
+  for (const k of ['tmdbToken', 'geminiKey', 'mdblistKey'] as const) if (!settings[k] && loser[k]) settings[k] = loser[k];
   const people = mergePeople(local.people, remote.people);
   return {
     app: 'MovieMango',

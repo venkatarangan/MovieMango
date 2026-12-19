@@ -7,15 +7,17 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { listGeminiModels } from '../ai/gemini';
 import { deleteQwen, QWEN_MODELS } from '../ai/qwen';
+import BackgroundReminders from '../components/BackgroundReminders';
 import { ChipGroup } from '../components/ChipGroup';
 import { DriveCard } from '../components/Drive';
 import EngineCard from '../components/EngineCard';
 import { useEngine } from '../components/EngineContext';
-import { TmdbKeyForm } from '../components/KeyForms';
+import { MdblistKeyForm, TmdbKeyForm } from '../components/KeyForms';
+import SafeBoundary from '../components/SafeBoundary';
 import { useToast } from '../components/Toast';
 import { db } from '../db';
 import { saveSettings, useSettings } from '../db/settings';
-import { analyticsConfigured } from '../lib/analytics';
+import { analyticsConfigured, trackEvent } from '../lib/analytics';
 import { APP_VERSION, BUILD_ID, SOURCE_URL } from '../lib/appInfo';
 import { createBackup, restoreBackup } from '../lib/backup';
 import { LANGUAGES } from '../lib/languages';
@@ -136,6 +138,10 @@ export default function SettingsPage() {
           <TmdbKeyForm compact />
         </Section>
 
+        <Section title="Ratings from IMDb, Rotten Tomatoes and Letterboxd (optional)" id="mdblist">
+          <MdblistKeyForm />
+        </Section>
+
         <Section title="Google Drive backup and sync">
           <DriveCard />
         </Section>
@@ -164,6 +170,21 @@ export default function SettingsPage() {
               help="When the app opens, if you’ve copied something that looks like a title, a small card asks “Search the clipboard text”. It only searches when you tap it, the text goes to TMDB as a normal search and is never stored."
             />
           )}
+        </Section>
+
+        <Section title="Reminders" id="reminders">
+          <Toggle
+            checked={settings.reminders}
+            onChange={(v) => {
+              void saveSettings({ reminders: v });
+              trackEvent('reminders_set', { on: v, background: v && settings.remindersBackground });
+            }}
+            label="Show an inbox of new episodes and titles arriving on your services"
+            help="MovieMango has no server, so it can’t send you messages. It checks when you open it, and keeps what it finds in the inbox on this device. The inbox holds your 20 newest items and isn’t synced or backed up."
+          />
+          <SafeBoundary name="background-reminders">
+            <BackgroundReminders settings={settings} />
+          </SafeBoundary>
         </Section>
 
         <Section title="Your data">

@@ -52,3 +52,17 @@ export async function fetchJson<T>(url: string, opts: { timeoutMs: number; signa
     done();
   }
 }
+
+/** Like `Promise.all(list.map(fn))`, but runs at most `limit` calls at once. `fn` should not throw (wrap it in `quietly`). */
+export async function mapLimit<T, R>(list: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(list.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const i = next++;
+      out[i] = await fn(list[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, list.length)) }, worker));
+  return out;
+}

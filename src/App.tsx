@@ -3,8 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { EngineProvider } from './components/EngineContext';
+import { RemindersRunner } from './components/Inbox';
 import LaunchActions from './components/LaunchActions';
 import Layout from './components/Layout';
+import SafeBoundary from './components/SafeBoundary';
 import { StreamingProvider } from './components/Streaming';
 import { ItemsProvider } from './components/TitleActions';
 import { ToastProvider } from './components/Toast';
@@ -74,6 +76,9 @@ export default function App() {
               <HashRouter>
                 <PageTracker />
                 <LaunchActions />
+                <SafeBoundary name="reminders">
+                  <RemindersRunner />
+                </SafeBoundary>
                 {!settings ? (
                   <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
                     <CircularProgress />

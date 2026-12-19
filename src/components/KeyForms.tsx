@@ -2,9 +2,11 @@ import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
-import { Alert, Box, Button, CircularProgress, IconButton, InputAdornment, Link, TextField, Typography } from '@mui/material';
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
+import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, CircularProgress, IconButton, InputAdornment, Link, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { GeminiTimeoutError, validateGeminiKey } from '../ai/gemini';
+import { forgetMdblist, resetMdblist, validateMdblistKey } from '../api/mdblist';
 import { validateTmdbToken } from '../api/tmdb';
 import { saveSettings, useSettings } from '../db/settings';
 import { trackEvent } from '../lib/analytics';
@@ -196,6 +198,98 @@ export function GeminiKeyForm({ onSaved, onSkip }: { onSaved?: () => void; onSki
           Google is taking a while to answer. You can try again, or carry on without AI (Basic mode) and add the key later in Settings. Nothing is lost.
         </Alert>
       )}
+    </Box>
+  );
+}
+
+/** Text-only steps for getting a free MDBList key. Opens and closes in place; loads nothing from the network. */
+function MdblistGuide() {
+  return (
+    <Accordion disableGutters variant="outlined" sx={{ mb: 1.5, borderRadius: '12px', '&:before': { display: 'none' }, overflow: 'hidden' }}>
+      <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />} aria-controls="mdblist-guide-body" id="mdblist-guide-head">
+        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+          How do I get a key?
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails id="mdblist-guide-body" sx={{ pt: 0 }}>
+        <Steps
+          steps={[
+            <>Go to {ext('https://mdblist.com', 'mdblist.com')} and click <b>Login</b> (top right).</>,
+            <>Sign in with Google, Apple, GitHub or a passkey. A free account is enough.</>,
+            <>Open your account menu (your name, top right) and choose <b>Preferences</b>.</>,
+            <>Scroll down and open <b>API Access</b>.</>,
+            <>Click <b>Generate API Key</b> (a new account has no key yet), then <b>Copy</b>.</>,
+            <>Come back here, paste it in the box below and tap <b>Verify &amp; save</b>.</>,
+          ]}
+        />
+        <Typography variant="body2">
+          The key is free: the free plan allows 1,000 requests a day, and MovieMango uses one only when you open a title, then remembers the scores for 7 days. Your key stays in this browser and is sent only to MDBList (if you sync keys with Google Drive, it travels in your own Drive copy too).
+        </Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+          Data via {ext('https://mdblist.com', 'MDBList')}
+        </Typography>
+      </AccordionDetails>
+    </Accordion>
+  );
+}
+
+/** Optional: a personal MDBList key adds IMDb, Rotten Tomatoes and Letterboxd scores to title pages. */
+export function MdblistKeyForm({ onSaved }: { onSaved?: () => void }) {
+  const settings = useSettings();
+  const [value, setValue] = useState('');
+  const [state, setState] = useState<'idle' | 'checking' | 'bad' | 'error'>('idle');
+
+  const save = async () => {
+    setState('checking');
+    try {
+      const r = await validateMdblistKey(value);
+      if (r !== 'ok') return setState(r);
+      await saveSettings({ mdblistKey: value });
+      resetMdblist();
+      trackEvent('mdblist_key_saved');
+      setValue('');
+      setState('idle');
+      onSaved?.();
+    } catch {
+      setState('error');
+    }
+  };
+
+  return (
+    <Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        Optional. With your own free MDBList key, title pages also show IMDb, Rotten Tomatoes and Letterboxd scores. You’re connecting to MDBList ({ext('https://mdblist.com', 'mdblist.com')}) with your own account.
+      </Typography>
+      <CostNote
+        links={[
+          ['https://mdblist.com/preferences/', 'Your MDBList preferences'],
+          ['https://docs.mdblist.com/docs/api', 'MDBList API'],
+        ]}
+      >
+        MDBList’s free plan allows about 1,000 lookups a day. MovieMango looks up a title only when you open it, and remembers the scores for 7 days. Without a key, nothing is ever sent to MDBList.
+      </CostNote>
+      <MdblistGuide />
+      {settings?.mdblistKey && state === 'idle' && (
+        <Alert
+          severity="success"
+          sx={{ mb: 1.5 }}
+          action={
+            <Button color="inherit" size="small" onClick={async () => { await saveSettings({ mdblistKey: '' }); await forgetMdblist(); }}>
+              Remove
+            </Button>
+          }
+        >
+          Your MDBList key is saved. Paste a new one to replace it.
+        </Alert>
+      )}
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', flexDirection: { xs: 'column', sm: 'row' } }}>
+        <SecretField label="MDBList API key" value={value} onChange={(v) => { setValue(v); setState('idle'); }} />
+        <Button variant="contained" onClick={save} disabled={value.length < 10 || state === 'checking'} sx={{ height: 56, px: 3, flexShrink: 0, width: { xs: '100%', sm: 'auto' } }}>
+          {state === 'checking' ? <CircularProgress size={22} /> : 'Verify & save'}
+        </Button>
+      </Box>
+      {state === 'bad' && <Alert severity="error" sx={{ mt: 1.5 }}>MDBList didn’t accept that key. Copy it again from your MDBList preferences.</Alert>}
+      {state === 'error' && <Alert severity="warning" sx={{ mt: 1.5 }}>Couldn’t reach MDBList. Check your connection and try again.</Alert>}
     </Box>
   );
 }

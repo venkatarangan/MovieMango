@@ -13,6 +13,8 @@ export interface Settings {
   aiEngine: AiEngineChoice;
   geminiKey: string;
   geminiModel: string;
+  /** Optional MDBList key: with it, title pages show IMDb, Rotten Tomatoes and Letterboxd scores. */
+  mdblistKey: string;
   qwenModel: string;
   useNews: boolean;
   useMangoidiots: boolean;
@@ -25,8 +27,12 @@ export interface Settings {
   driveEmail: string;
   /** Sync changes in 2-minute batches, when leaving the app and on start; when off, only "Sync now" syncs. Per device. */
   driveAutoSync: boolean;
-  /** Keep the TMDB and Gemini keys in the Drive file so other devices pick them up. Per device. */
+  /** Keep the TMDB, Gemini and MDBList keys in the Drive file so other devices pick them up. Per device. */
   driveSyncKeys: boolean;
+  /** Keep an inbox of new episodes and titles arriving on your services (checked when the app opens). Per device. */
+  reminders: boolean;
+  /** Android installed app only: also check for new episodes in the background. Per device. */
+  remindersBackground: boolean;
   /** Installed app only: quietly renew the Google sign-in when the app opens. Per device. */
   driveAutoReconnect: boolean;
   /** Installed app only: offer to search for title text found on the clipboard when the app opens. Per device. */
@@ -48,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aiEngine: 'auto',
   geminiKey: '',
   geminiModel: 'gemini-flash-latest',
+  mdblistKey: '',
   qwenModel: 'Qwen3-1.7B-q4f16_1-MLC',
   useNews: false,
   useMangoidiots: true,
@@ -60,6 +67,8 @@ export const DEFAULT_SETTINGS: Settings = {
   driveAutoSync: true,
   driveSyncKeys: true,
   driveAutoReconnect: true,
+  reminders: true,
+  remindersBackground: false,
   launchClipboardSearch: true,
   clipboardHash: '',
   clipboardAt: 0,
@@ -68,7 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Settings that follow the user across devices through Drive. The rest (AI engine, theme…) are per device. */
-export const SYNCED_SETTINGS = ['languages', 'services', 'tmdbToken', 'geminiKey', 'geminiModel', 'useNews', 'useMangoidiots', 'showAllRatings', 'portrait'] as const;
+export const SYNCED_SETTINGS = ['languages', 'services', 'tmdbToken', 'geminiKey', 'mdblistKey', 'geminiModel', 'useNews', 'useMangoidiots', 'showAllRatings', 'portrait'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTINGS)[number]>;
 
 type Listener = (changedSynced: boolean) => void;
@@ -80,8 +89,11 @@ export function onSettingsSaved(fn: Listener) {
   return () => listeners.delete(fn);
 }
 
+/** Per-device switches that must not travel in a backup (they describe this device's service worker). */
+export const DEVICE_ONLY_SETTINGS: (keyof Settings)[] = ['remindersBackground'];
+
 /** Keys that never leave the device in exports. */
-export const SECRET_SETTINGS: (keyof Settings)[] = ['tmdbToken', 'geminiKey'];
+export const SECRET_SETTINGS: (keyof Settings)[] = ['tmdbToken', 'geminiKey', 'mdblistKey'];
 
 let cached: Settings | null = null;
 

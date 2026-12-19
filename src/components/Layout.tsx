@@ -8,6 +8,7 @@ import { AppBar, BottomNavigation, BottomNavigationAction, Box, Button, Containe
 import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { APP_VERSION, BUILD_ID, SOURCE_URL } from '../lib/appInfo';
 import { SyncIndicator } from './Drive';
+import { InboxBell } from './Inbox';
 import { Wordmark } from './Logo';
 
 const NAV = [
@@ -59,6 +60,7 @@ export default function Layout() {
               <Wordmark size={34} />
             </Box>
             <SyncIndicator />
+            <InboxBell />
             {location.pathname !== '/' && location.pathname !== '/search' && (
               <Button component={RouterLink} to="/search" color="inherit" aria-label="Search" sx={{ minWidth: 0, p: 1 }}>
                 <SearchRoundedIcon />

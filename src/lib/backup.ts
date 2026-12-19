@@ -1,5 +1,5 @@
 import { db } from '../db';
-import { DEFAULT_SETTINGS, getSettings, saveSettings, SECRET_SETTINGS, type Settings } from '../db/settings';
+import { DEFAULT_SETTINGS, DEVICE_ONLY_SETTINGS, getSettings, saveSettings, SECRET_SETTINGS, type Settings } from '../db/settings';
 import { cleanPeople, type FavPerson } from './people';
 import type { CustomList, UserItem } from './types';
 
@@ -17,7 +17,7 @@ export interface Backup {
 /** Everything the user created, minus API keys (a backup file may be shared or stored elsewhere). */
 export async function createBackup(): Promise<Backup> {
   const settings: Partial<Settings> = { ...(await getSettings()) };
-  for (const k of SECRET_SETTINGS) delete settings[k];
+  for (const k of [...SECRET_SETTINGS, ...DEVICE_ONLY_SETTINGS]) delete settings[k];
   return { app: 'MovieMango', version: 1, exportedAt: new Date().toISOString(), items: await db.items.toArray(), lists: await db.lists.toArray(), people: await db.people.toArray(), settings };
 }
 
@@ -40,7 +40,7 @@ export async function restoreBackup(raw: unknown): Promise<{ items: number; list
     await db.lists.bulkPut(mergeRecords(await db.lists.toArray(), b.lists, (l) => l.id));
     if (people.length) await db.people.bulkPut(mergeRecords(await db.people.toArray(), people, (p) => String(p.id)));
   });
-  const keep = Object.fromEntries(Object.entries(b.settings ?? {}).filter(([k]) => k in DEFAULT_SETTINGS && !SECRET_SETTINGS.includes(k as keyof Settings)));
+  const keep = Object.fromEntries(Object.entries(b.settings ?? {}).filter(([k]) => k in DEFAULT_SETTINGS && !SECRET_SETTINGS.includes(k as keyof Settings) && !DEVICE_ONLY_SETTINGS.includes(k as keyof Settings)));
   await saveSettings(keep);
   return { items: b.items.length, lists: b.lists.length, people: people.filter((p) => !p.deleted).length };
 }

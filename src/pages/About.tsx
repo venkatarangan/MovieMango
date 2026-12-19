@@ -73,8 +73,11 @@ export default function About() {
       </Typography>
       <Box component="ul" sx={{ pl: 2.5, my: 0, '& li': { mb: 0.75 } }}>
         <li><b>Home</b>: search, three “Feeling lucky?” picks, shows to continue, watchlist titles that are now on your services, films that came to your services in the last month, what’s in cinemas now, and which of your saved titles arrived on or left your services.</li>
+        <li><b>This week</b>: new episodes of the shows you follow, on Home, with an “Add to calendar” file you can open in any calendar app.</li>
+        <li><b>Inbox</b>: new episodes of your shows and titles arriving on your services, with a badge on the app icon where your phone supports it. There’s no server, so no push messages: it checks when you open the app (and in the background on Android if you turn that on in Settings → Reminders).</li>
         <li><b>Lists</b>: Watchlist, Watched and up to 50 of your own, with 👎 👍 ❤️ ratings, TV episode progress, and sorting (name, year, genre, TMDB rating) and filters.</li>
         <li><b>Discover</b>: browse any genre, try world picks and a new language every week, see a film’s series in order, and search for actors and directors as well as titles. A person’s page lists everything they made and which of it streams on your services.</li>
+        <li><b>Ratings from elsewhere</b>: optionally add your own free MDBList key in Settings to see IMDb, Rotten Tomatoes and Letterboxd scores on title pages. Without a key, nothing is sent to MDBList.</li>
         <li><b>Trailers</b>: watch a title’s trailer right on its page. YouTube is contacted only when you tap Watch trailer; before that, nothing is loaded from it.</li>
         <li><b>Your year</b>: a recap of what you watched this year (on Home in December and January, and under Library → Watched any time), worked out from the dates you marked titles Watched, with a picture card to share (made on your phone; it has no posters).</li>
         <li><b>Favourite people</b>: tap the heart on an actor or director to keep them in Library → People. It adds nothing to your lists; it only nudges your picks toward their work.</li>
@@ -97,7 +100,7 @@ export default function About() {
         <Typography variant="body2">This product uses the TMDB API but is not endorsed or certified by TMDB.</Typography>
       </Box>
       <Typography variant="body2" component="div" color="text.secondary">
-        Streaming availability by {ext('https://www.justwatch.com/in', 'JustWatch')}. Reviews and mango ratings by {ext('https://mangoidiots.com', 'Mangoidiots')}. Summaries from {ext('https://www.wikipedia.org/', 'Wikipedia')} (CC BY-SA). AI by Google (Gemini) and the Qwen team (via {ext('https://github.com/mlc-ai/web-llm', 'WebLLM')}).
+        Streaming availability by {ext('https://www.justwatch.com/in', 'JustWatch')}. Reviews and mango ratings by {ext('https://mangoidiots.com', 'Mangoidiots')}. Summaries from {ext('https://www.wikipedia.org/', 'Wikipedia')} (CC BY-SA). Ratings from other sites via {ext('https://mdblist.com', 'MDBList')} (mdblist.com), with your own key. AI by Google (Gemini) and the Qwen team (via {ext('https://github.com/mlc-ai/web-llm', 'WebLLM')}).
       </Typography>
 
       <Typography variant="h5" component="h2" sx={{ mt: 4, mb: 1 }}>

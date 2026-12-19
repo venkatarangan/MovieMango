@@ -25,6 +25,8 @@ I love movies, and not just Indian and Hollywood ones; some of my favourites com
 - **Discover**: tap a genre for its newest 100 titles (filter by theme, year, language or your services), or tap a name to see everything that actor or director made.
 - **Your year**: in December and January (and under Library → Watched any time), a recap of what you watched, from the dates you marked titles Watched, with a picture card you can share. The picture is drawn on your device and has no posters.
 - **What's new**: on Home, films that came to streaming in India in the last 30 days and are on your services, what's in Indian cinemas now (with a logo once it streams), and which of your saved titles arrived on or left your services.
+- **This week and reminders**: on Home, new episodes of the shows you follow, with an "Add to calendar" file; an in-app inbox (your 20 newest items) of new episodes and titles arriving on your services, with an app-icon badge where supported. There's no server, so no push messages: it checks when you open the app, and optionally in the background on Android.
+- **Ratings from elsewhere** (optional): add your own free MDBList key in Settings to see IMDb, Rotten Tomatoes and Letterboxd scores on title pages. Nothing is sent to MDBList without a key.
 - **Trailers**: tap Watch trailer on a title page to play it right there. Nothing is loaded from YouTube until you tap.
 - **Series order**: a film in a series shows its sister films in release order, with what you've watched.
 - **Share to MovieMango** (Android, installed app): share a link or title from any app to look it up.

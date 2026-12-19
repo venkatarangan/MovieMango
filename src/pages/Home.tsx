@@ -13,6 +13,7 @@ import Shelf, { ShelfSkeleton } from '../components/Shelf';
 import SafeBoundary from '../components/SafeBoundary';
 import { QuickActions } from '../components/TitleActions';
 import HomeRow from '../components/HomeRow';
+import { ThisWeekRow } from '../components/ThisWeek';
 import { InTheatresRow, NewOnServicesRow, StreamDigest } from '../components/WhatsNew';
 import { PlayButtons } from '../components/WhereToWatch';
 import { useAllItems, useShowsInProgress } from '../db/items';
@@ -393,6 +394,9 @@ export default function Home() {
       </SafeBoundary>
 
       <ContinueWatching />
+      <HomeRow id="this-week">
+        <ThisWeekRow items={items} />
+      </HomeRow>
       <StreamingShelf settings={settings} items={items} />
       <SafeBoundary name="stream-digest">
         <StreamDigest items={items} />

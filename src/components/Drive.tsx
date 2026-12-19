@@ -102,7 +102,7 @@ function SyncOptions() {
       </Typography>
       <FormControlLabel
         control={<Switch checked={settings.driveSyncKeys} onChange={(e) => saveSettings({ driveSyncKeys: e.target.checked }).then(() => syncNow())} />}
-        label="Include my TMDB and Gemini keys"
+        label="Include my API keys (TMDB, Gemini, MDBList)"
       />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 6, mt: -0.5 }}>
         Handy: a new phone or laptop picks up your keys when you sign in. Off: keys stay on this device only, and any copy in Drive is removed.

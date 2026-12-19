@@ -25,6 +25,12 @@ export const title = (id: number) => {
 /** TV shows: Specials + two seasons of 6. Odd ids are still airing (S2 E5 and E6 air in 2030); even ids have ended. */
 const EPISODE_NAMES = ['Pilot', 'The Long Way Home', 'Monsoon', 'Second Chances', 'Night Shift', 'The Wedding'];
 const airing = (id: number) => id % 2 === 1;
+/** A date in India `offset` days from today, as YYYY-MM-DD (the tests run in Asia/Kolkata). */
+export function indiaDate(offset = 0) {
+  const d = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
 const tvSeasons = (id: number) => ({
   status: airing(id) ? 'Returning Series' : 'Ended',
   seasons: [
@@ -32,8 +38,9 @@ const tvSeasons = (id: number) => ({
     { season_number: 1, episode_count: 6, name: 'Season 1', air_date: '2024-01-05', poster_path: null },
     { season_number: 2, episode_count: 6, name: 'Season 2', air_date: '2025-02-07', poster_path: null },
   ],
-  last_episode_to_air: { season_number: 2, episode_number: airing(id) ? 4 : 6, air_date: '2025-03-01', name: 'Last aired' },
-  next_episode_to_air: airing(id) ? { season_number: 2, episode_number: 5, air_date: '2030-10-12', name: EPISODE_NAMES[4] } : null,
+  // 211 airs S2 E5 in two days; 213's S2 E4 aired yesterday (This week on your shows). The rest keep fixed dates.
+  last_episode_to_air: { season_number: 2, episode_number: airing(id) ? 4 : 6, air_date: id === 213 ? indiaDate(-1) : '2025-03-01', name: 'Last aired' },
+  next_episode_to_air: airing(id) ? { season_number: 2, episode_number: 5, air_date: id === 211 ? indiaDate(2) : '2030-10-12', name: EPISODE_NAMES[4] } : null,
 });
 const season = (id: number, n: number) => ({
   season_number: n,
