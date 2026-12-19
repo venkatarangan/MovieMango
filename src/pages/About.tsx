@@ -1,6 +1,8 @@
 import { Box, Card, CardContent, Link, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 import { LogoMark } from '../components/Logo';
+import SafeBoundary from '../components/SafeBoundary';
+import WhatsNewBox from '../components/WhatsNewBox';
 import { APP_VERSION, SOURCE_URL } from '../lib/appInfo';
 
 const ext = (href: string, text: string) => (
@@ -11,7 +13,7 @@ const ext = (href: string, text: string) => (
 
 const PILLARS = [
   { emoji: '🔒', title: 'Private', text: 'Your lists and ratings stay in your browser and, if you connect it, your own Google Drive. No MovieMango server, no account with us.' },
-  { emoji: '💸', title: 'Free', text: 'No ads, no subscription. You use your own free TMDB key, and optionally a free Google AI key.' },
+  { emoji: '💸', title: 'Free', text: 'No ads, no subscription. You use your own free TMDB key, and optionally a free Google AI key or MDBList key.' },
   { emoji: '🔓', title: 'Open', text: 'MIT-licensed source code on GitHub. Your data is a plain file you own, and every list exports as Markdown.' },
   { emoji: '🧠', title: 'Local AI by default', text: 'Picks are explained by an AI that runs on your device (Gemini Nano in Chrome, or Qwen). A cloud model is used only if you add your own Gemini key.' },
 ];
@@ -30,6 +32,10 @@ export default function About() {
           Ripe picks for your mood and your moment.
         </Typography>
       </Box>
+
+      <SafeBoundary>
+        <WhatsNewBox />
+      </SafeBoundary>
 
       <Typography variant="h5" component="h2" sx={{ mb: 1 }}>
         Why I built this
@@ -72,9 +78,10 @@ export default function About() {
         What else it does
       </Typography>
       <Box component="ul" sx={{ pl: 2.5, my: 0, '& li': { mb: 0.75 } }}>
+        <li><b>Tonight</b>: pick your time, mood and company, or just type what you want, and get a few picks with a reason for each. Open it up to any language if you’re happy with subtitles.</li>
         <li><b>Home</b>: search, three “Feeling lucky?” picks, shows to continue, watchlist titles that are now on your services, films that came to your services in the last month, what’s in cinemas now, and which of your saved titles arrived on or left your services.</li>
         <li><b>This week</b>: new episodes of the shows you follow, on Home, with an “Add to calendar” file you can open in any calendar app.</li>
-        <li><b>Inbox</b>: new episodes of your shows and titles arriving on your services, with a badge on the app icon where your phone supports it. There’s no server, so no push messages: it checks when you open the app (and in the background on Android if you turn that on in Settings → Reminders).</li>
+        <li><b>Inbox</b>: new episodes of your shows and titles arriving on your services, with a badge on the app icon where your phone supports it. There’s no server, so no push messages: it checks when you open the app (and in the background in the installed Android app, if you turn that on in Settings → Reminders; iPhone, iPad and desktop can’t).</li>
         <li><b>Lists</b>: Watchlist, Watched and up to 50 of your own, with 👎 👍 ❤️ ratings, TV episode progress, and sorting (name, year, genre, TMDB rating) and filters.</li>
         <li><b>Discover</b>: browse any genre, try world picks and a new language every week, see a film’s series in order, and search for actors and directors as well as titles. A person’s page lists everything they made and which of it streams on your services.</li>
         <li><b>Ratings from elsewhere</b>: optionally add your own free MDBList key in Settings to see IMDb, Rotten Tomatoes and Letterboxd scores on title pages. Without a key, nothing is sent to MDBList.</li>
@@ -86,6 +93,7 @@ export default function About() {
         <li><b>Your own titles</b>: add films and shows that aren’t on TMDB, like old serials or home videos.</li>
         <li><b>Import and export</b>: bring lists in from Markdown, IMDb or Letterboxd, and take them out as Markdown any time.</li>
         <li><b>Sync</b>: back up to your own Google Drive and use it on your phone and computer. Sign in once and every tab in that browser is connected; Google’s sign-ins last about an hour, and MovieMango quietly renews them when it can.</li>
+        <li><b>Search links</b>: <code>watch.mangoidiots.com/?q=dune</code> opens a search, and browsers can add MovieMango as a search engine.</li>
         <li><b>Install it</b>: add MovieMango to your home screen (Share → Add to Home Screen on iPhone and iPad, Install app on Android). When it opens, if you’ve just copied a title it offers to search for it (Android only; iPhone and iPad don’t let apps look at the clipboard, so paste into the Search box there), and it quietly renews your Drive sign-in, as a browser tab does too. Both are optional, in Settings. On Android, you can also share a link or title from any app (YouTube, IMDb, WhatsApp…) to MovieMango to look it up. iPhone and iPad don’t offer this for web apps.</li>
       </Box>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
@@ -100,7 +108,7 @@ export default function About() {
         <Typography variant="body2">This product uses the TMDB API but is not endorsed or certified by TMDB.</Typography>
       </Box>
       <Typography variant="body2" component="div" color="text.secondary">
-        Streaming availability by {ext('https://www.justwatch.com/in', 'JustWatch')}. Reviews and mango ratings by {ext('https://mangoidiots.com', 'Mangoidiots')}. Summaries from {ext('https://www.wikipedia.org/', 'Wikipedia')} (CC BY-SA). Ratings from other sites via {ext('https://mdblist.com', 'MDBList')} (mdblist.com), with your own key. AI by Google (Gemini) and the Qwen team (via {ext('https://github.com/mlc-ai/web-llm', 'WebLLM')}).
+        Streaming availability by {ext('https://www.justwatch.com/in', 'JustWatch')}. Reviews and mango ratings by {ext('https://mangoidiots.com', 'Mangoidiots')}. Summaries from {ext('https://www.wikipedia.org/', 'Wikipedia')} (CC BY-SA). Ratings from other sites: data via {ext('https://mdblist.com', 'MDBList')} (mdblist.com), with your own key. AI by Google (Gemini) and the Qwen team (via {ext('https://github.com/mlc-ai/web-llm', 'WebLLM')}).
       </Typography>
 
       <Typography variant="h5" component="h2" sx={{ mt: 4, mb: 1 }}>

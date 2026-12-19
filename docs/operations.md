@@ -20,4 +20,5 @@
 ## External accounts
 - **Google Cloud project** (for the OAuth client): web client created 2026-10-07 and published; branding verified (Auth → Branding: "Your branding has been verified and is being shown to users", confirmed 2026-11-23). Setup steps are in `docs/testing-locally.md`; privacy URL `https://watch.mangoidiots.com/privacy.html`.
 - **Drive API quota:** sync is batched (at most 3 calls per sync, backoff on rate limits), and calls cost the owner nothing; data counts against each user's Drive.
-- **TMDB and Gemini:** each user brings their own key; the project holds none.
+- **TMDB, Gemini and MDBList:** each user brings their own key (MDBList's is optional); the project holds none.
+- **Privacy pages:** `src/pages/Privacy.tsx` (in the app) and `public/privacy.html` (the URL given to Google) must stay in step: any new host or analytics event goes into both, and the "Last updated" date in `privacy.html` changes.

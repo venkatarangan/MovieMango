@@ -16,6 +16,9 @@ npm run dev        # http://localhost:5173
 - Search links work locally too: `http://localhost:5173/?q=dune` or `http://localhost:5173/#/search?q=dune`.
 - Production build with the service worker: `npm run build && npm run preview` (port 4173).
 - Tests: `npm test`, and `npm run e2e` (mocks every API; screenshots go to `test-results/screens/`).
+- Every release adds an entry to `src/lib/releaseNotes.ts` (About → What's new) and `CHANGELOG.md`; `npm test` fails until the newest entry matches `package.json`.
+- Optional keys: an MDBList key (Settings) adds IMDb/Rotten Tomatoes/Letterboxd scores; without one nothing is sent to MDBList. The Android background check and share target need an installed Android Chrome app and can't be tried in a desktop tab (`tests/bgCheck.test.ts` and the e2e specs cover the logic).
+- To confirm the privacy pages haven't drifted: every `trackEvent('…')` name in `src` and every host in `src` must appear in both `src/pages/Privacy.tsx` and `public/privacy.html`.
 
 ## Enabling Google sign-in
 

@@ -35,6 +35,7 @@ I love movies, and not just Indian and Hollywood ones; some of my favourites com
 - **Your own titles**: add films and shows that aren't on TMDB, like old TV serials or home videos.
 - **Share and import**: send a title or a list as text, export lists as Markdown (links and notes included), and import lists from Markdown, IMDb or Letterboxd (with an AI prompt for other apps).
 - **Your data, your Drive**: sign in with Google to back up and sync between devices, automatically (changes go up together every couple of minutes) or only when you tap.
+- **About**: what the app does, credits, and a "What's new" box with the latest releases in plain words.
 - **Search links**: `watch.mangoidiots.com/?q=dune` opens a search, and browsers can add MovieMango as a search engine.
 
 ## Getting started
@@ -49,7 +50,7 @@ Installed as an app (Add to Home Screen on iPhone/iPad, Install app on Android),
 
 ## Privacy
 
-There's no MovieMango server. Your lists, ratings, notes, streaming info and keys live in your browser and, if you connect it, a hidden app folder in your own Google Drive that MovieMango alone can use. On-device AI never sends your prompts anywhere. The public site uses Google Analytics to count which pages and features are used (never your titles, lists, searches, notes or keys, and no ads or personal information); you can turn that off in Settings → Privacy. [Full privacy note](https://watch.mangoidiots.com/privacy.html).
+There's no MovieMango server. Your lists, ratings, notes, streaming info and keys live in your browser and, if you connect it, a hidden app folder in your own Google Drive that MovieMango alone can use. Your API keys go to Drive too unless you switch that off, and Remove clears them there as well. On-device AI never sends your prompts anywhere. YouTube and MDBList are contacted only when you tap Watch trailer or add your own MDBList key. The public site uses Google Analytics to count which pages and features are used (never your titles, lists, searches, notes or keys, and no ads or personal information); you can turn that off in Settings → Privacy. [Full privacy note](https://watch.mangoidiots.com/privacy.html).
 
 ## For developers
 
@@ -64,7 +65,7 @@ React + TypeScript + MUI, Vite, Dexie (IndexedDB), WebLLM. No backend. Optional 
 
 ## Credits
 
-<img src="public/tmdb-logo.svg" alt="TMDB" height="12" /> This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability by [JustWatch](https://www.justwatch.com/in). Reviews by [Mangoidiots](https://mangoidiots.com). Summaries from [Wikipedia](https://www.wikipedia.org/) (CC BY-SA). AI by Google Gemini and the Qwen team via [WebLLM](https://github.com/mlc-ai/web-llm).
+<img src="public/tmdb-logo.svg" alt="TMDB" height="12" /> This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability by [JustWatch](https://www.justwatch.com/in). Reviews by [Mangoidiots](https://mangoidiots.com). Ratings from other sites: data via [MDBList](https://mdblist.com) (only with your own key). Summaries from [Wikipedia](https://www.wikipedia.org/) (CC BY-SA). AI by Google Gemini and the Qwen team via [WebLLM](https://github.com/mlc-ai/web-llm).
 
 ## License
 

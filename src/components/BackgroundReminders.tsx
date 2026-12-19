@@ -86,7 +86,7 @@ export default function BackgroundReminders({ settings }: { settings: Settings }
         label="Check for new episodes in the background (Android app)"
       />
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 6, mt: -0.5 }}>
-        Chrome decides how often, usually about once a day at most, and only when your phone is online. It asks TMDB (with your key) about up to 10 of your shows. A notification shows only if you allow it.
+        Chrome decides how often, at most about twice a day (often less), and only when your phone is online. It asks TMDB (with your key) about up to 10 of your shows. A notification shows only if you allow it.
       </Typography>
     </Box>
   );
