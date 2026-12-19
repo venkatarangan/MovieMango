@@ -21,7 +21,7 @@ I love movies, and not just Indian and Hollywood ones; some of my favourites com
 - **Home**: search first, then three "Feeling lucky?" picks, what to continue watching, watchlist titles now on your services, movies and shows for you, 🌏 World picks, a language of the week, and your latest watchlist and watched titles.
 - **Tonight**: choose your time, mood and company and get a few picks, each with a reason. Or just type what you want. Open it up to any language if you're happy with subtitles.
 - **Where to watch**: subscription and free options on India's top 10 services. Posters show small logos of where a title streams, and Library and Discover have a Streaming menu (on my services, a single service, other services, not streaming). Checks are gentle and slow on purpose, and saved so they're free next time.
-- **Lists**: mark titles Watchlist or Watched, and rate them 👎 Not for me, 👍 Liked it or ❤️ Loved it. Every poster has quick ＋ and 👎 buttons, with Undo. Keep up to 50 lists of your own. Sort, filter and search any list. Add your own watch link and notes to any saved title.
+- **Lists**: mark titles Watchlist or Watched, and rate them 👎 Not for me, 👍 Liked it or ❤️ Loved it. Every poster has quick ＋ and 👎 buttons, with Undo. Keep up to 50 lists of your own. Sort (name, year, genre, TMDB rating), filter and search any list, on Library, Browse, people and Search pages. Add your own watch link and notes to any saved title.
 - **Discover**: tap a genre for its newest 100 titles (filter by theme, year, language or your services), or tap a name to see everything that actor or director made.
 - **Mangoidiots reviews**: read the review and rating inside the app.
 - **TV progress**: tick episodes or whole seasons and see what's next.
@@ -38,7 +38,7 @@ I love movies, and not just Indian and Hollywood ones; some of my favourites com
 4. Pick your languages and services, and tap 10 titles you love.
 5. Choose an AI: Gemini Nano (built into desktop Chrome), Qwen (runs on your device), your own free Google AI key, or no AI (you can skip this step and add AI later).
 
-Installed as an app (Add to Home Screen on iPhone/iPad, Install app on Android), MovieMango also quietly renews your Google Drive sign-in when it opens, and offers to search for a title you just copied (on Android it reads the clipboard; iPhone and iPad don't allow that, so you tap a box and choose Paste).
+Installed as an app (Add to Home Screen on iPhone/iPad, Install app on Android), MovieMango also quietly renews your Google Drive sign-in when it opens, and offers to search for a title you just copied (Android only: iPhone and iPad don't let apps read the clipboard, so paste into the Search box there).
 
 ## Privacy
 

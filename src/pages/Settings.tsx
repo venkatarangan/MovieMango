@@ -20,7 +20,7 @@ import { APP_VERSION, BUILD_ID, SOURCE_URL } from '../lib/appInfo';
 import { createBackup, restoreBackup } from '../lib/backup';
 import { LANGUAGES } from '../lib/languages';
 import { SERVICES } from '../lib/providers';
-import { isInstalledPwa } from '../lib/pwa';
+import { isInstalledPwa, isIos } from '../lib/pwa';
 import { downloadText } from '../lib/share';
 import { driveConfigured } from '../sync/google';
 
@@ -142,9 +142,11 @@ export default function SettingsPage() {
 
         <Section title="When the app opens">
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-            {isInstalledPwa()
-              ? 'You’re using MovieMango as an installed app, so these two shortcuts are on.'
-              : 'Reconnecting Google Drive works in a browser tab too. Searching what you copied works only in the installed app (Add to Home Screen on iPhone and iPad, Install app on Android).'}
+            {isIos()
+              ? 'On iPhone and iPad, MovieMango quietly renews your Google Drive sign-in when it opens, in the installed app or a browser tab. Paste a title into the Search box to look it up.'
+              : isInstalledPwa()
+                ? 'You’re using MovieMango as an installed app, so these two shortcuts are on.'
+                : 'Reconnecting Google Drive works in a browser tab too. Searching what you copied works only in the installed Android app (Install app in Chrome).'}
           </Typography>
           {driveConfigured() && (
             <Toggle
@@ -154,12 +156,14 @@ export default function SettingsPage() {
               help="Google sign-ins last about an hour, and all tabs in this browser share one. When the app opens, MovieMango quietly asks Google for a new one. If Google needs a tap, you’ll see “Reconnect Drive” instead and nothing gets in your way."
             />
           )}
-          <Toggle
-            checked={settings.launchClipboardSearch}
-            onChange={(v) => saveSettings({ launchClipboardSearch: v })}
-            label="Offer to search what I copied"
-            help="When the app opens, if you’ve copied something that looks like a title, a small card asks “Search the clipboard text”. It only searches when you tap it, the text goes to TMDB as a normal search and is never stored. iPhone and iPad don’t let apps look at the clipboard, so there you tap a box and choose Paste instead."
-          />
+          {!isIos() && (
+            <Toggle
+              checked={settings.launchClipboardSearch}
+              onChange={(v) => saveSettings({ launchClipboardSearch: v })}
+              label="Offer to search what I copied"
+              help="When the app opens, if you’ve copied something that looks like a title, a small card asks “Search the clipboard text”. It only searches when you tap it, the text goes to TMDB as a normal search and is never stored."
+            />
+          )}
         </Section>
 
         <Section title="Your data">

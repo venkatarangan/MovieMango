@@ -9,12 +9,15 @@ import { isOffline } from '../api/http';
 import { getPerson, img } from '../api/tmdb';
 import { ErrorNote } from '../components/common';
 import PosterCard, { PosterGrid } from '../components/PosterCard';
+import SortSelect from '../components/SortSelect';
 import { StreamingSelect, useStreaming } from '../components/Streaming';
 import { useToast } from '../components/Toast';
 import { restoreFavourite, setFavourite, useIsFavourite } from '../db/people';
 import { checkMany } from '../db/streaming';
 import { departmentLabel } from '../lib/people';
 import { isReleased, personCredits, type Credit } from '../lib/personCredits';
+import { usePageSort } from '../lib/sortPref';
+import { sortTitles } from '../lib/sortTitles';
 import { matchesStream, streamCounts, validStreamFilter } from '../lib/streaming';
 import type { MediaType } from '../lib/types';
 import { streamLabel } from '../components/ListView';
@@ -37,6 +40,7 @@ export default function Person() {
   const p = person.data;
   const favourite = useIsFavourite(id);
   const stream = useStreaming();
+  const [order, setOrder] = usePageSort('person');
 
   const { acting, directing } = useMemo(() => personCredits(p), [p]);
 
@@ -56,7 +60,7 @@ export default function Person() {
   const source = tab === 'directing' ? directing : acting;
   const typed = useMemo(() => source.filter((c) => filter === 'all' || c.snap.type === filter), [source, filter]);
   const fits = (c: Credit) => !on || matchesStream(stream.rows.get(c.key), on, stream.mine) === true;
-  const shown = typed.filter(fits);
+  const shown = useMemo(() => sortTitles(typed.filter(fits), order, (c) => c.snap), [typed, on, stream, order]); // eslint-disable-line react-hooks/exhaustive-deps
   // Titles we can ask about: released ones. Info is fetched a batch at a time, never for the whole filmography.
   const askable = typed.filter((c) => isReleased(c));
   const unchecked = askable.filter((c) => !stream.rows.has(c.key));
@@ -172,6 +176,7 @@ export default function Person() {
               <Chip key={k} label={`${k === 'all' ? 'All' : k === 'movie' ? 'Films' : 'Shows'} · ${n[k]}`} color={filter === k ? 'primary' : 'default'} variant={filter === k ? 'filled' : 'outlined'} onClick={() => set('type', k === 'all' ? undefined : k)} disabled={k !== 'all' && !n[k]} />
             ))}
             <Box sx={{ flex: 1 }} />
+            <SortSelect value={order} onChange={setOrder} defaultLabel="Newest first (default)" minWidth={190} />
             <StreamingSelect value={on} onChange={(v) => set('on', v)} counts={counts} onOpen={() => checkMore(false)} />
             <Tooltip title={checkedHere.length ? `Where these stream was last checked ${shortDate(oldest)}. Tap to check again (up to ${REFRESH_MAX} titles).` : 'Nothing checked yet. Pick a Streaming option first.'}>
               <span>
@@ -202,7 +207,7 @@ export default function Person() {
           {shown.length ? (
             <PosterGrid>
               {shown.map((c) => (
-                <PosterCard key={c.key} snap={c.snap} streaming="check" subtitle={[c.date ? c.date.slice(0, 4) : 'Upcoming', c.snap.type === 'tv' ? 'Series' : '', c.role].filter(Boolean).join(' · ')} />
+                <PosterCard key={c.key} snap={c.snap} streaming="check" showRating={order === 'tmdb' || order === 'tmdbAsc'} subtitle={[c.date ? c.date.slice(0, 4) : 'Upcoming', c.snap.type === 'tv' ? 'Series' : '', c.role].filter(Boolean).join(' · ')} />
               ))}
             </PosterGrid>
           ) : (

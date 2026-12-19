@@ -24,6 +24,25 @@ export function isInstalledPwa(env: PwaEnv = defaultEnv()): boolean {
   return !!env.referrer?.startsWith('android-app://');
 }
 
+/**
+ * iPhone, iPad or iPod (Safari or the home-screen app). iPadOS asks for desktop sites, so its user agent says
+ * "Macintosh"; a Mac that reports touch points is an iPad.
+ */
+export interface IosEnv {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+}
+
+export function isIos(env: IosEnv = defaultIosEnv()): boolean {
+  if (/iPhone|iPad|iPod/.test(env.userAgent ?? '')) return true;
+  return env.platform === 'MacIntel' && (env.maxTouchPoints ?? 0) > 1;
+}
+
+function defaultIosEnv(): IosEnv {
+  return typeof navigator === 'undefined' ? {} : { userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints };
+}
+
 function defaultEnv(): PwaEnv {
   if (typeof window === 'undefined') return {};
   return { navigator: window.navigator as PwaEnv['navigator'], matchMedia: window.matchMedia?.bind(window), referrer: document.referrer };

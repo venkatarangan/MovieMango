@@ -3,13 +3,16 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { Alert, Box, Button, Chip, FormControlLabel, InputAdornment, ListSubheader, MenuItem, Skeleton, Switch, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { discover, getWatchProviderCatalogue, searchKeywords, snapshotFromList, type TmdbPage } from '../api/tmdb';
 import { ErrorNote } from '../components/common';
 import PosterCard, { PosterGrid } from '../components/PosterCard';
+import SortSelect from '../components/SortSelect';
 import { useSettings, type Settings } from '../db/settings';
 import { MOVIE_GENRES, TV_GENRES } from '../lib/genres';
+import { usePageSort } from '../lib/sortPref';
+import { sortTitles } from '../lib/sortTitles';
 import { parseFilterText, parseYear } from '../lib/browse';
 import { languageName, LANGUAGES, WORLD_LANGUAGES } from '../lib/languages';
 import { resolveProviderIds, SERVICES, serviceByKey } from '../lib/providers';
@@ -108,6 +111,7 @@ export default function Browse() {
     myLangs: params.get('mylangs') === '1',
     set: Math.max(0, Number(params.get('p')) || 0),
   };
+  const [order, setOrder] = usePageSort('browse');
   const [text, setText] = useState('');
   useEffect(() => setText([f.theme, f.year, f.lang && languageName(f.lang)].filter(Boolean).join(' ')), [f.theme, f.year, f.lang]);
 
@@ -132,6 +136,7 @@ export default function Browse() {
     placeholderData: keepPreviousData,
   });
 
+  const titles = useMemo(() => sortTitles(results.data?.titles ?? [], order, (s) => s), [results.data, order]);
   if (!settings) return null;
   const typeWord = type === 'movie' ? 'films' : 'shows';
   const heading = genre ? `${genresFor(type)[genre]} ${typeWord}` : f.lang ? `${languageName(f.lang)} ${typeWord}` : type === 'movie' ? 'Films' : 'Shows';
@@ -221,13 +226,14 @@ export default function Browse() {
               </MenuItem>
             ))}
         </TextField>
-        <TextField select size="small" label="Sort" value={f.sort} onChange={(e) => update({ sort: e.target.value === 'new' ? undefined : e.target.value })} sx={{ minWidth: 150 }}>
+        <TextField select size="small" label="Show first" value={f.sort} onChange={(e) => update({ sort: e.target.value === 'new' ? undefined : e.target.value })} sx={{ minWidth: 150 }}>
           {SORTS.map((s) => (
             <MenuItem key={s.key} value={s.key}>
               {s.label}
             </MenuItem>
           ))}
         </TextField>
+        <SortSelect value={order} onChange={setOrder} defaultLabel="As listed" minWidth={190} />
         <TextField select size="small" label="Language" value={f.lang ?? ''} onChange={(e) => update({ lang: e.target.value || undefined })} sx={{ minWidth: 150 }}>
           <MenuItem value="">Any language</MenuItem>
           {[...new Set([...settings.languages, ...LANGUAGES.map((l) => l.code), ...WORLD_LANGUAGES])].map((code) => (
@@ -255,6 +261,12 @@ export default function Browse() {
         {!f.lang && <FormControlLabel control={<Switch checked={f.myLangs} onChange={(e) => update({ mylangs: e.target.checked ? '1' : undefined })} />} label="My languages" />}
       </Box>
 
+      {order !== 'default' && data && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+          Sort reorders the {data.titles.length} titles on this page. “Show first” decides which titles are on it.
+        </Typography>
+      )}
+
       {(f.theme || f.year) && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1.5 }}>
           {f.theme && <Chip label={kw.length ? `Theme: ${kw.map((k) => k.name).join(' / ')}` : `Theme: ${f.theme}`} onDelete={() => update({ theme: undefined })} color={kw.length || !themeReady ? 'primary' : 'default'} variant="outlined" />}
@@ -279,8 +291,8 @@ export default function Browse() {
           data && (
             <Box data-loading={results.isPlaceholderData || undefined} sx={{ opacity: results.isPlaceholderData ? 0.5 : 1, transition: 'opacity .2s' }}>
               <PosterGrid>
-                {data.titles.map((s) => (
-                  <PosterCard key={s.tmdbId} snap={s} subtitle={[s.year, languageName(s.originalLanguage)].filter(Boolean).join(' · ')} streaming="check" streamHint={data.hint} />
+                {titles.map((s) => (
+                  <PosterCard key={s.tmdbId} snap={s} subtitle={[s.year, languageName(s.originalLanguage)].filter(Boolean).join(' · ')} streaming="check" streamHint={data.hint} showRating={order === 'tmdb' || order === 'tmdbAsc'} />
                 ))}
               </PosterGrid>
             </Box>

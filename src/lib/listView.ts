@@ -1,17 +1,16 @@
 import { matchesStream, type StreamFilter, type StreamingRow } from './streaming';
+import { titleComparator, TITLE_SORTS, type TitleSortKey } from './sortTitles';
 import type { MediaType, UserItem } from './types';
 
 /** Sorting and filtering for list pages (src/components/ListView.tsx). */
-export type SortKey = 'added' | 'watched' | 'title' | 'newest' | 'oldest' | 'rating' | 'tmdb' | 'runtime';
+export type SortKey = 'added' | 'watched' | 'rating' | 'runtime' | TitleSortKey;
 
+/** The library's own sorts around the sorts every list shares (`src/lib/sortTitles.ts`). */
 export const SORTS: { key: SortKey; label: string }[] = [
   { key: 'added', label: 'Recently added' },
   { key: 'watched', label: 'Recently watched' },
-  { key: 'title', label: 'Title A–Z' },
-  { key: 'newest', label: 'Newest release' },
-  { key: 'oldest', label: 'Oldest release' },
+  ...TITLE_SORTS,
   { key: 'rating', label: 'Your rating' },
-  { key: 'tmdb', label: 'TMDB rating' },
   { key: 'runtime', label: 'Shortest first' },
 ];
 
@@ -39,12 +38,16 @@ export const decadeOf = (year?: number) => (year ? Math.floor(year / 10) * 10 : 
 const COMPARE: Record<SortKey, (a: UserItem, b: UserItem) => number> = {
   added: (a, b) => b.addedAt - a.addedAt,
   watched: (a, b) => (b.watchedAt ?? 0) - (a.watchedAt ?? 0) || b.updatedAt - a.updatedAt,
-  title: (a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }),
-  newest: (a, b) => (b.year ?? 0) - (a.year ?? 0),
-  oldest: (a, b) => (a.year ?? 9999) - (b.year ?? 9999),
   rating: (a, b) => rank(b) - rank(a) || (b.voteAverage ?? 0) - (a.voteAverage ?? 0),
-  tmdb: (a, b) => (b.voteAverage ?? 0) - (a.voteAverage ?? 0),
   runtime: (a, b) => (a.runtime || 9999) - (b.runtime || 9999),
+  // Name, year, genre and TMDB rating: shared with Browse, person pages and Search.
+  title: titleComparator('title'),
+  titleDesc: titleComparator('titleDesc'),
+  newest: titleComparator('newest'),
+  oldest: titleComparator('oldest'),
+  genre: titleComparator('genre'),
+  tmdb: titleComparator('tmdb'),
+  tmdbAsc: titleComparator('tmdbAsc'),
 };
 
 /** Filters and sorts a list without changing it. Find matches titles, original titles and your notes. */

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 (2026-12-19)
+
+- Sort every list of titles by name, year, genre or TMDB rating. Library tabs and your own lists (their Sort menu gains Name Z–A, Genre and TMDB rating lowest first), genre and other Browse pages, person pages (Acting and Directing) and Search results (trending or results) all have a Sort menu now. Names ignore case and a leading "The", "A" or "An". Titles with no year, no genre or no TMDB rating always come last, whichever way you sort. Nothing changes until you pick one: Browse keeps TMDB's order, person pages stay newest first, Search keeps best match, and each page remembers its choice on this device only (never synced).
+- On Browse the old Sort menu is now "Show first" (Newest first, Most popular, Top rated: which 100 titles TMDB sends). The new Sort reorders the titles already on the page, so it costs no extra TMDB calls.
+- While a list is sorted by TMDB rating, each poster's caption shows the rating (for example "★ 7.4"), so you can see what the order is based on. Titles with no votes show none. It's hidden for every other sort.
+- Library's labels now read Name A–Z, Year: newest first, Year: oldest first and TMDB rating: highest first (saved choices still work). TMDB rating now puts titles with no votes last.
+- Tonight picks, Import review, the Home carousels and "More like this" keep their own order (they are ranked or still being checked).
+
+## 0.6.2 (2026-12-19)
+
+- iPhone and iPad: the "Search what you copied?" card with the paste box (added in 0.5.2) is gone. The Search box is already on screen for pasting, and iOS doesn't let apps read the clipboard, so the card added nothing there. The app doesn't even try to read the clipboard on iOS now (iPadOS in desktop mode is recognised too), and Settings → When the app opens hides "Offer to search what I copied" there. Android's "Search the clipboard text" card is unchanged. About, Privacy and README wording updated.
+
 ## 0.6.1 (2026-11-23)
 
 - Person pages: the Streaming menu now has "Not streaming" too, like Library, listing their titles that no service carries in India right now (only titles that have been checked can be counted).

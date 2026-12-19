@@ -97,7 +97,7 @@ test('quick ＋ and 👎 on posters, genre and person pages, list tools', async 
   await expect(page.getByRole('tab', { name: 'Watchlist', selected: true })).toBeVisible();
   await expect(page.getByText(saved, { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Sort' }).click();
-  await page.getByRole('option', { name: 'Title A–Z' }).click();
+  await page.getByRole('option', { name: 'Name A–Z' }).click();
   await page.getByRole('tab', { name: /Not for me/ }).click();
   await expect(page.getByText(hidden, { exact: true })).toBeVisible();
   await expect(page.getByText(/never show up in your picks/)).toBeVisible();

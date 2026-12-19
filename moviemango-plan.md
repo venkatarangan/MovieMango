@@ -2,7 +2,7 @@
 
 *Date: 2026-10-03*
 
-> **Status:** §1–6 design, §7–8 first build, §9–10 Drive sign-in, §11–12 local testing and docs, §13–14 publishing, §15–16 key-cost notes and infra check, §17–18 HTTPS, §19 backlog, §20–21 Home page, Drive options, episodes, custom titles, Markdown import, TMDB caching, §22 v0.2.0 docs and app texts, §23 Google OAuth client and Drive cost. §24 v0.3.0: 👎 👍 ❤️ ratings, poster actions, list sort/filter, genre and person pages, world discovery. §25 clean data format (no conversion), docs cleanup, batched Drive sync. §26 version in the footer, phone footer. §27 review covers, review "Add to watchlist", temp folder ignored. §28 version bump rule (0.3.1), build id, Home suggestions replaced in place. §29 Tonight pick actions and remembered picks (0.3.2). §34 streaming filter, logos and saved streaming info across Library/Browse/Home, your link and notes (0.4.0). §35 Google Analytics switched on (GA_ID set), privacy copy and docs updated (0.4.1). §36 GA/branding check, clean GA page address (0.4.2). §37 README screenshots, blurred (0.4.3). §38 link-preview (OG) tags and image, repo PII clean-up, git email rewritten (0.4.4). §39 installed-app launch (quiet Drive reconnect, clipboard search card) and skipping AI setup (0.5.0). §40 clipboard search fix (0.5.1), §41 iPhone paste box (0.5.2). §42 backup script retired (0.5.3). §43 sync check, shared Drive sign-in across tabs, people in search, favourite people and person-page streaming filter, dependency refresh, Google branding verified (0.6.0). §44 person-page "Not streaming" and About page refresh (0.6.1). **Later rounds replace earlier ones where they differ.** Notes for future sessions: `CLAUDE.md`.
+> **Status:** §1–6 design, §7–8 first build, §9–10 Drive sign-in, §11–12 local testing and docs, §13–14 publishing, §15–16 key-cost notes and infra check, §17–18 HTTPS, §19 backlog, §20–21 Home page, Drive options, episodes, custom titles, Markdown import, TMDB caching, §22 v0.2.0 docs and app texts, §23 Google OAuth client and Drive cost. §24 v0.3.0: 👎 👍 ❤️ ratings, poster actions, list sort/filter, genre and person pages, world discovery. §25 clean data format (no conversion), docs cleanup, batched Drive sync. §26 version in the footer, phone footer. §27 review covers, review "Add to watchlist", temp folder ignored. §28 version bump rule (0.3.1), build id, Home suggestions replaced in place. §29 Tonight pick actions and remembered picks (0.3.2). §34 streaming filter, logos and saved streaming info across Library/Browse/Home, your link and notes (0.4.0). §35 Google Analytics switched on (GA_ID set), privacy copy and docs updated (0.4.1). §36 GA/branding check, clean GA page address (0.4.2). §37 README screenshots, blurred (0.4.3). §38 link-preview (OG) tags and image, repo PII clean-up, git email rewritten (0.4.4). §39 installed-app launch (quiet Drive reconnect, clipboard search card) and skipping AI setup (0.5.0). §40 clipboard search fix (0.5.1), §41 iPhone paste box (0.5.2). §42 backup script retired (0.5.3). §43 sync check, shared Drive sign-in across tabs, people in search, favourite people and person-page streaming filter, dependency refresh, Google branding verified (0.6.0). §44 person-page "Not streaming" and About page refresh (0.6.1). §45 iPhone/iPad clipboard card and paste box removed (0.6.2). §46 sort by name, year, genre and TMDB rating on every title list (0.7.0). **Later rounds replace earlier ones where they differ.** Notes for future sessions: `CLAUDE.md`.
 
 ---
 
@@ -1230,3 +1230,30 @@ Owner's choices: 👎 👍 ❤️ with ❤️ as favourite; corner buttons alway
 - Person page: "Not streaming" added to the Streaming menu (it had been hidden with `showNone={false}`); `validStreamFilter` accepts `none`; the status and empty-state lines read differently for it. Only titles already checked can be counted. New unit and e2e tests.
 - About page: added people search, favourite people, where to watch, Reviews, shared Drive sign-in; Install-it bullet reworded.
 - Built as 0.6.1 (not yet pushed).
+
+
+## 45. Thirty-sixth-round prompt (verbatim) and response
+
+> remove the popup that appears on ios to copy and search, as it is redundant, as the search box is already there and this adds no new functionality as in ios the auto copy and search anyway is prevent by ios
+
+- `LaunchActions` no longer shows on iPhone/iPad (new `isIos()` in `src/lib/pwa.ts`: iPhone/iPad/iPod user agents, or `MacIntel` with touch for iPadOS in desktop mode). The 0.5.2 paste box, its toast and its e2e steps are removed; the card is now only the Android "Search the clipboard text" offer, and nothing is shown if a read is refused. The "Offer to search what I copied" Settings toggle is hidden on iOS; About, Privacy (in-app and `privacy.html`), README, `docs/architecture.md` and `CLAUDE.md` updated.
+- New unit tests for `isIos`; new e2e (iPhone user agent: no card, clipboard never read, no toggle) and a not-iOS "clipboard refused: no card" test.
+- Built as 0.6.2 (not yet pushed).
+
+
+## 46. Thirty-seventh-round prompt (verbatim) and response
+
+> include a feature that allows sorting of the list shown based on names, year of release, genre and tmdb ratings in all listings pages
+
+- One shared sort (`src/lib/sortTitles.ts`, `SortSelect`, `usePageSort`) instead of a second mechanism: Library tabs and custom lists (existing Sort menu extended: Name A–Z/Z–A, Year newest/oldest, Genre, TMDB rating highest/lowest), Browse and genre pages, person pages (Acting/Directing) and Search results. Names skip The/A/An; missing year, genre or rating always last; sorts work on a copy, from data the lists already hold (no extra TMDB calls; custom titles just sort last). Default order on every page is unchanged until a sort is picked, and the choice is remembered per page in `localStorage` only.
+- Browse's old Sort (Newest/Most popular/Top rated, which 100 titles TMDB returns) is renamed "Show first"; the new Sort reorders the loaded page.
+- Left out on purpose: Tonight (ranked picks), Import review (file order, still being matched), Home carousels and "More like this", Library People, Reviews.
+- Built as 0.7.0 (not yet pushed).
+
+
+## 47. Thirty-eighth-round prompts (verbatim) and response
+
+> commit as one release. what about the show of tmdb rating and sorting by it
+
+- The TMDB rating was only shown on the title page, so a rating sort reordered posters with no visible reason. `PosterCard` now takes `showRating` and adds "★ 7.4" to the caption while a list is sorted by rating (Library tabs and lists, Browse, person pages, Search); it is hidden for other sorts, and titles with no votes show nothing. New e2e checks for Library and Browse.
+- 0.6.2 (iPhone/iPad clipboard card removed) and 0.7.0 (sorting) are released together as 0.7.0; the 0.6.2 changelog entry stays as its own section.

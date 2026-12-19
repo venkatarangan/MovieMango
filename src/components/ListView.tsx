@@ -13,6 +13,7 @@ import { MY_RATINGS } from '../lib/ratings';
 import { streamCounts, type StreamFilter } from '../lib/streaming';
 import { isCustom, type UserItem } from '../lib/types';
 import PosterCard, { PosterGrid } from './PosterCard';
+import SortSelect from './SortSelect';
 import { StreamingSelect, useStreaming } from './Streaming';
 import { useToast } from './Toast';
 
@@ -116,13 +117,7 @@ export default function ListView({ viewKey, items, defaultSort = 'added', action
             htmlInput: { 'aria-label': 'Find in this list' },
           }}
         />
-        <TextField select size="small" label="Sort" value={view.sort} onChange={(e) => update({ sort: e.target.value as SortKey })} sx={{ minWidth: 170 }}>
-          {SORTS.map((s) => (
-            <MenuItem key={s.key} value={s.key}>
-              {s.label}
-            </MenuItem>
-          ))}
-        </TextField>
+        <SortSelect value={view.sort} onChange={(sort) => update({ sort })} options={SORTS} minWidth={190} />
         <StreamingSelect value={view.service} onChange={(service) => update({ service })} counts={counts} onOpen={checkNew} />
         <Tooltip title={checked.length ? `Where these stream was last checked ${shortDate(oldest)}. Tap to check again.` : 'Nothing checked yet. Pick a Streaming option first.'}>
           <span>
@@ -208,7 +203,7 @@ export default function ListView({ viewKey, items, defaultSort = 'added', action
       {shown.length ? (
         <PosterGrid>
           {shown.map((i) => (
-            <PosterCard key={i.key} snap={i} streaming="check" />
+            <PosterCard key={i.key} snap={i} streaming="check" showRating={view.sort === 'tmdb' || view.sort === 'tmdbAsc'} />
           ))}
         </PosterGrid>
       ) : (

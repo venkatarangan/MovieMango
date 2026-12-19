@@ -67,8 +67,8 @@ export function recentlyOffered(text: string, last: { hash: string; at: number }
 export type ClipboardRead = { ok: true; text: string } | { ok: false; reason: 'unsupported' | 'blocked' | 'empty' };
 
 /**
- * Reads clipboard text. Android Chrome allows this at launch once the user has said yes; iPhone and
- * iPad only allow it right after a tap (and show their own "Paste" button), so callers pass the tap.
+ * Reads clipboard text. Android Chrome allows this at launch once the user has said yes. iPhone and iPad
+ * refuse it even right after a tap (seen on a real iPhone), so the launch card never calls this there.
  */
 export async function readClipboardText(): Promise<ClipboardRead> {
   if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) return { ok: false, reason: 'unsupported' };

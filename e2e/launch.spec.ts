@@ -5,7 +5,8 @@ const shot = (name: string, project: string) => `test-results/screens/${project}
 
 /**
  * Makes the page look like an installed app. Android Chrome answers a clipboard read with `android`;
- * with nothing given it behaves like iPhone/iPad, which refuse the read (even after a tap, as seen on a real iPhone).
+ * with nothing given the read is refused (iPhone/iPad do that even after a tap, as seen on a real iPhone).
+ * `reads` counts the attempts, so a test can check the app never even asked.
  */
 async function installedApp(page: Page, clipboard: { android?: string }) {
   await page.addInitScript((cb) => {
@@ -19,6 +20,7 @@ async function installedApp(page: Page, clipboard: { android?: string }) {
       configurable: true,
       value: {
         readText: async () => {
+          (window as unknown as { __clipReads: number }).__clipReads = ((window as unknown as { __clipReads?: number }).__clipReads ?? 0) + 1;
           if (cb.android !== undefined) return cb.android;
           throw new DOMException('Not allowed', 'NotAllowedError');
         },
@@ -103,24 +105,34 @@ test('Installed app: if Google needs a tap, the Reconnect chip stays and nothing
   await expect.poll(() => drive.uploads).toBe(1);
 });
 
-/** What Safari does when the user chooses Paste in a text box. */
-const paste = (page: Page, label: string, text: string) =>
-  page.getByRole('textbox', { name: label }).evaluate((el, t) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', t);
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-  }, text);
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-test('Installed app on iPhone/iPad: the card offers a box, and pasting into it starts the search', async ({ page }, info) => {
+test.describe('iPhone/iPad', () => {
+  test.use({ userAgent: IPHONE_UA });
+
+  test('Installed app: no clipboard card, the clipboard is never read, and the Search box is there', async ({ page }, info) => {
+    await mockApis(page);
+    // Even a readable clipboard is left alone on iOS: the card would add nothing next to the Search box.
+    await installedApp(page, { android: FILM });
+    await seedOnboarded(page);
+    await expect(page.getByText(/This product uses the TMDB API/)).toBeVisible();
+    await page.waitForTimeout(1000); // the launch check runs at start; give it time to (not) happen
+    await expect(page.getByRole('region', { name: 'Search what you copied' })).toHaveCount(0);
+    await expect(page.getByText(/Search for “/)).toHaveCount(0);
+    expect(await page.evaluate(() => (window as unknown as { __clipReads?: number }).__clipReads ?? 0)).toBe(0);
+    await page.screenshot({ path: shot('23-ios-no-clipboard-card', info.project.name) });
+    await page.goto('/#/settings');
+    await expect(page.getByRole('heading', { name: 'When the app opens' })).toBeVisible();
+    await expect(page.getByLabel('Offer to search what I copied')).toHaveCount(0);
+  });
+});
+
+test('Installed app where the clipboard is refused (not iOS): no card and no box', async ({ page }) => {
   await mockApis(page);
   await installedApp(page, {});
   await seedOnboarded(page);
-  await expect(page.getByText('Search what you copied?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Search the clipboard text' })).toHaveCount(0);
-  await page.screenshot({ path: shot('23-paste-box', info.project.name) });
-  await paste(page, 'Paste the title you copied', `${FILM} (2019)\nhttps://www.imdb.com/title/tt0000103/`);
-  await expect(page.getByRole('textbox', { name: 'Search movies and TV shows' })).toHaveValue(FILM);
-  await expect(page.getByText(`Results for “${FILM}”`)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __clipReads?: number }).__clipReads ?? 0)).toBeGreaterThan(0);
+  await expect(page.getByRole('region', { name: 'Search what you copied' })).toHaveCount(0);
   await expect(page.getByText('Search what you copied?')).toHaveCount(0);
 });
 
@@ -172,14 +184,4 @@ test('Clipboard card while already on Search: the pasted title replaces what was
   await expect(box).toHaveValue(FILM);
   await expect(page.getByText(`Results for “${FILM}”`)).toBeVisible();
   await expect(page).toHaveURL(/q=Madras/);
-});
-
-test('iPhone/iPad: pasting something that is not a title says so and keeps the box', async ({ page }) => {
-  await mockApis(page);
-  await installedApp(page, {});
-  await seedOnboarded(page);
-  await paste(page, 'Paste the title you copied', 'https://example.com/some/page');
-  await expect(page.getByText(/doesn’t look like a title/)).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Paste the title you copied' })).toBeVisible();
-  await expect(page).not.toHaveURL(/search/);
 });
