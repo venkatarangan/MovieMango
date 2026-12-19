@@ -147,7 +147,7 @@ export function GeminiKeyForm({ onSaved, onSkip }: { onSaved?: () => void; onSki
     setState('checking');
     try {
       if (!(await validateGeminiKey(value))) return setState('bad');
-      await saveSettings({ geminiKey: value });
+      await saveSettings({ geminiKey: value, geminiKeyRemovedAt: 0 });
       trackEvent('gemini_key_saved');
       setValue('');
       setState('idle');
@@ -181,7 +181,7 @@ export function GeminiKeyForm({ onSaved, onSkip }: { onSaved?: () => void; onSki
         On the free tier, Google may use prompts to improve its products. Prompts include your mood and the titles you’ve saved, never your keys.
       </Typography>
       {settings?.geminiKey && state === 'idle' && (
-        <Alert severity="success" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => saveSettings({ geminiKey: '' })}>Remove</Button>}>
+        <Alert severity="success" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" onClick={() => saveSettings({ geminiKey: '', geminiKeyRemovedAt: Date.now() })}>Remove</Button>}>
           Your Google AI Studio key is saved.
         </Alert>
       )}
@@ -244,7 +244,7 @@ export function MdblistKeyForm({ onSaved }: { onSaved?: () => void }) {
     try {
       const r = await validateMdblistKey(value);
       if (r !== 'ok') return setState(r);
-      await saveSettings({ mdblistKey: value });
+      await saveSettings({ mdblistKey: value, mdblistKeyRemovedAt: 0 });
       resetMdblist();
       trackEvent('mdblist_key_saved');
       setValue('');
@@ -274,7 +274,7 @@ export function MdblistKeyForm({ onSaved }: { onSaved?: () => void }) {
           severity="success"
           sx={{ mb: 1.5 }}
           action={
-            <Button color="inherit" size="small" onClick={async () => { await saveSettings({ mdblistKey: '' }); await forgetMdblist(); }}>
+            <Button color="inherit" size="small" onClick={async () => { await saveSettings({ mdblistKey: '', mdblistKeyRemovedAt: Date.now() }); await forgetMdblist(); }}>
               Remove
             </Button>
           }

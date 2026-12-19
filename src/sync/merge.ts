@@ -2,7 +2,7 @@ import { mergeRecords } from '../lib/backup';
 import { cleanPeople, type FavPerson } from '../lib/people';
 import type { StreamingRow } from '../lib/streaming';
 import { isSaved, type CustomList, type UserItem } from '../lib/types';
-import { SYNCED_SETTINGS, type SyncedSettings } from '../db/settings';
+import { REMOVABLE_KEYS, SYNCED_SETTINGS, type SyncedSettings } from '../db/settings';
 
 export interface SyncPayload {
   app: 'MovieMango';
@@ -32,7 +32,19 @@ export function mergePayloads(local: SyncPayload, remote: SyncPayload | null): S
   const localWins = local.settingsUpdatedAt >= remote.settingsUpdatedAt;
   const [winner, loser] = localWins ? [local.settings, remote.settings] : [remote.settings, local.settings];
   const settings: Partial<SyncedSettings> = { ...loser, ...winner };
-  for (const k of ['tmdbToken', 'geminiKey', 'mdblistKey'] as const) if (!settings[k] && loser[k]) settings[k] = loser[k];
+  if (!settings.tmdbToken && loser.tmdbToken) settings.tmdbToken = loser.tmdbToken;
+  const sideAt = { local: local.settingsUpdatedAt, remote: remote.settingsUpdatedAt };
+  const loserAt = localWins ? sideAt.remote : sideAt.local;
+  for (const [k, markerKey] of Object.entries(REMOVABLE_KEYS) as [keyof typeof REMOVABLE_KEYS, (typeof REMOVABLE_KEYS)[keyof typeof REMOVABLE_KEYS]][]) {
+    // An empty key never overwrites a saved one (a new device with no keys must not wipe the Drive copy), unless the
+    // user pressed Remove. Rule: the newest removal time on either side beats a saved key whose side's settings last
+    // changed before it (loserAt <= removedAt); a side that changed settings after the removal is newer and keeps its key.
+    // A key saved after a removal clears the marker, so it then wins through the normal newest-wins merge.
+    const removedAt = Math.max(local.settings[markerKey] ?? 0, remote.settings[markerKey] ?? 0);
+    // With no removal at all the old rule applies whatever the timestamps are (a Drive copy first saved with settingsUpdatedAt 0 must keep its key).
+    if (!settings[k] && loser[k] && (!removedAt || loserAt > removedAt)) settings[k] = loser[k];
+    if (removedAt || markerKey in settings) settings[markerKey] = settings[k] ? 0 : removedAt;
+  }
   const people = mergePeople(local.people, remote.people);
   return {
     app: 'MovieMango',

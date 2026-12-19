@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.1 (2026-12-19)
+
+- **Remove now removes your MDBList and Google AI Studio keys for good, even when you sync keys with Drive.** Before, the Drive copy quietly put the key back. Pressing Remove now leaves a small "removed" time (never the key) that travels with your settings, so your other devices let go of the key too. Saving a new key works as before, and a new device with no keys still picks up the ones in your Drive.
+- A note on the fix above: devices still on 0.10.0 or older don't know about the "removed" time, so one of them can put a key back until it updates, and a device whose clock is far ahead can make a newly saved key lose to an older removal (just save it again).
+- **Erase everything now also clears what this device remembered about your library**: the "changes on your services" card, the saved upcoming-shows and new-releases lookups, and the reminder bookkeeping. Home and the inbox start clean, and the confirmation says so.
+
 ## 0.10.0 (2026-12-19)
 
 - **This week on your shows.** A Home row right after Continue watching: new episodes of the shows you follow that air today or in the next 7 days, and ones that came out in the last 3 days that you haven't marked seen. Dates are TMDB's air dates, shown as "Fri 26 Dec" (never a time). "Add to calendar" downloads a small .ics file you can open in Google, Apple or any other calendar app; it's made on your device. Up to 20 shows are looked at, 3 at a time, mostly from details MovieMango already has, and the answer is remembered for 6 hours.

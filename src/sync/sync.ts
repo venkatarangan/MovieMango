@@ -64,7 +64,7 @@ async function localPayload(): Promise<SyncPayload> {
 /** With key sync off, keys are neither read from nor written to Drive (and any old copy there is removed). */
 function withoutKeys<T extends SyncPayload | null>(p: T): T {
   if (!p) return p;
-  const { tmdbToken: _t, geminiKey: _g, mdblistKey: _m, ...settings } = p.settings ?? {};
+  const { tmdbToken: _t, geminiKey: _g, mdblistKey: _m, geminiKeyRemovedAt: _gr, mdblistKeyRemovedAt: _mr, ...settings } = p.settings ?? {};
   return { ...p, settings };
 }
 

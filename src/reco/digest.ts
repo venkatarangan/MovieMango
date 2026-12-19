@@ -4,7 +4,7 @@ import { lsGet, lsSet, ttlGet, ttlSet } from '../lib/ttlStore';
 import type { UserItem } from '../lib/types';
 
 export const SNAP_KEY = 'mm.streamSnap';
-const SNAP_AT_KEY = 'mm.streamSnapAt';
+export const SNAP_AT_KEY = 'mm.streamSnapAt';
 export const DIGEST_KEY = 'mm.streamDigest';
 const DIGEST_TTL_MS = 7 * 24 * 3600_000;
 

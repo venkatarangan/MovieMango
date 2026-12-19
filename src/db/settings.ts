@@ -15,6 +15,9 @@ export interface Settings {
   geminiModel: string;
   /** Optional MDBList key: with it, title pages show IMDb, Rotten Tomatoes and Letterboxd scores. */
   mdblistKey: string;
+  /** When the user pressed Remove on the Gemini / MDBList key (0 = never, or a key was saved since). Synced, so other devices drop the key too; never holds the key. */
+  geminiKeyRemovedAt: number;
+  mdblistKeyRemovedAt: number;
   qwenModel: string;
   useNews: boolean;
   useMangoidiots: boolean;
@@ -55,6 +58,8 @@ export const DEFAULT_SETTINGS: Settings = {
   geminiKey: '',
   geminiModel: 'gemini-flash-latest',
   mdblistKey: '',
+  geminiKeyRemovedAt: 0,
+  mdblistKeyRemovedAt: 0,
   qwenModel: 'Qwen3-1.7B-q4f16_1-MLC',
   useNews: false,
   useMangoidiots: true,
@@ -77,7 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Settings that follow the user across devices through Drive. The rest (AI engine, theme…) are per device. */
-export const SYNCED_SETTINGS = ['languages', 'services', 'tmdbToken', 'geminiKey', 'mdblistKey', 'geminiModel', 'useNews', 'useMangoidiots', 'showAllRatings', 'portrait'] as const;
+export const SYNCED_SETTINGS = ['languages', 'services', 'tmdbToken', 'geminiKey', 'mdblistKey', 'geminiKeyRemovedAt', 'mdblistKeyRemovedAt', 'geminiModel', 'useNews', 'useMangoidiots', 'showAllRatings', 'portrait'] as const;
 export type SyncedSettings = Pick<Settings, (typeof SYNCED_SETTINGS)[number]>;
 
 type Listener = (changedSynced: boolean) => void;
@@ -91,6 +96,9 @@ export function onSettingsSaved(fn: Listener) {
 
 /** Per-device switches that must not travel in a backup (they describe this device's service worker). */
 export const DEVICE_ONLY_SETTINGS: (keyof Settings)[] = ['remindersBackground'];
+
+/** Keys whose Remove button leaves an explicit, synced removal time (see mergePayloads). */
+export const REMOVABLE_KEYS = { geminiKey: 'geminiKeyRemovedAt', mdblistKey: 'mdblistKeyRemovedAt' } as const;
 
 /** Keys that never leave the device in exports. */
 export const SECRET_SETTINGS: (keyof Settings)[] = ['tmdbToken', 'geminiKey', 'mdblistKey'];

@@ -11,6 +11,7 @@ Private, free, open movie/TV companion PWA. Live at https://watch.mangoidiots.co
 ## Where things are
 - Code map and key decisions: `docs/architecture.md`. Local testing: `docs/testing-locally.md`.
 - **Session log:** `moviemango-plan.md` keeps every user prompt word for word, with a short response, round by round. Append a new round for each significant request, and update the Status line at the top.
+- Local handover notes: `handover/HANDOVER.md` (git-ignored, never commit, no keys in it); read it at the start of a session and refresh it after big ones.
 - Branding: `branding/logo.py` regenerates all logo/icon files (copy them to `public/`).
 
 ## Product rules

@@ -14,3 +14,6 @@ temp/
 tmp/
 drafts/
 templocal/
+
+# Local handover notes: never commit
+handover/

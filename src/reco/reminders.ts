@@ -16,10 +16,10 @@ import { stillUnseen, UPCOMING_KEY } from './upcoming';
  */
 
 const CHECK_EVERY_MS = 30 * 60_000;
-const RAN_KEY = 'mm.remindersAt';
+export const RAN_KEY = 'mm.remindersAt';
 export const WHATS_NEW_KEY = 'mm.whatsNew';
-const NEW_SEEN_KEY = 'mm.inboxNewSeen';
-const NEW_DAY_KEY = 'mm.inboxNewDay';
+export const NEW_SEEN_KEY = 'mm.inboxNewSeen';
+export const NEW_DAY_KEY = 'mm.inboxNewDay';
 /** At most this many "new on your services" items are added per day. */
 export const NEW_PER_DAY = 3;
 

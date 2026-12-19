@@ -20,6 +20,7 @@ import { saveSettings, useSettings } from '../db/settings';
 import { analyticsConfigured, trackEvent } from '../lib/analytics';
 import { APP_VERSION, BUILD_ID, SOURCE_URL } from '../lib/appInfo';
 import { createBackup, restoreBackup } from '../lib/backup';
+import { clearTitleCaches } from '../lib/erase';
 import { LANGUAGES } from '../lib/languages';
 import { SERVICES } from '../lib/providers';
 import { isInstalledPwa, isIos } from '../lib/pwa';
@@ -240,7 +241,7 @@ export default function SettingsPage() {
       <Dialog open={confirmReset} onClose={() => setConfirmReset(false)}>
         <DialogTitle>Erase everything?</DialogTitle>
         <DialogContent>
-          <Typography>This removes your lists, ratings, keys and settings from this browser. It can’t be undone. Back up first if you might want them back.</Typography>
+          <Typography>This removes your lists, ratings, keys, settings and saved lookups (like “changes on your services”) from this browser. It can’t be undone. Back up first if you might want them back.</Typography>
         </DialogContent>
         <DialogActions>
           <Button color="inherit" onClick={() => setConfirmReset(false)}>Cancel</Button>
@@ -249,6 +250,8 @@ export default function SettingsPage() {
             variant="contained"
             onClick={async () => {
               await db.delete();
+              // After the delete, just before the reload, so nothing still in memory can write them back first.
+              clearTitleCaches();
               location.hash = '#/welcome';
               location.reload();
             }}
