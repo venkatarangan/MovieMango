@@ -2,7 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../src/db';
 import { markSeenUpTo, setRating, refreshNextEpisode, setSeasonSeen, toggleEpisode, toggleList, useShowsInProgress } from '../src/db/items';
-import { airedSeasons, computeNextEpisode, countProgress, hasAired, mainSeasons, withSeenUpTo } from '../src/lib/episodes';
+import { airedSeasons, computeNextEpisode, countProgress, hasAired, isoDaysAgo, mainSeasons, withSeenUpTo } from '../src/lib/episodes';
 
 const seasons = [
   { season_number: 0, episode_count: 3, name: 'Specials' },
@@ -100,5 +100,14 @@ describe('episode mutators', () => {
     await toggleEpisode(at(205), 1, 2, true, seasons);
     const { result } = renderHook(() => useShowsInProgress());
     await waitFor(() => expect(result.current?.map((i) => i.tmdbId)).toEqual([205, 208]));
+  });
+});
+
+describe('isoDaysAgo', () => {
+  it('counts back in local calendar days, across month and year ends', () => {
+    const d = new Date(2027, 0, 5, 23, 30);
+    expect(isoDaysAgo(0, d)).toBe('2027-01-05');
+    expect(isoDaysAgo(30, d)).toBe('2026-12-06');
+    expect(isoDaysAgo(56, d)).toBe('2026-11-10');
   });
 });

@@ -41,11 +41,12 @@
 
   <h2>Who else MovieMango talks to</h2>
   <ul>
-    <li><b>TMDB</b>: searches, title details, where titles stream, episode lists and the titles you import, using your own key. Titles you looked at recently are kept in your browser, so MovieMango asks TMDB less often.</li>
+    <li><b>TMDB</b>: searches, title details, trailer addresses, where titles stream, what is new on your services and in cinemas, episode lists and the titles you import, using your own key. Titles you looked at recently are kept in your browser, so MovieMango asks TMDB less often.</li>
     <li><b>Wikipedia and Wikidata</b>: background summaries and, if you turn it on, today’s headlines.</li>
     <li><b>WordPress.com</b>: Mangoidiots reviews, if turned on.</li>
     <li><b>Google Gemini API</b>: only if you add your own key and use the cloud engine. On Google’s free tier, prompts may be used to improve Google’s products. Your favourite people’s names are included in those prompts, like titles are.</li>
     <li><b>Hugging Face</b>: a one-time model download if you choose the Qwen engine.</li>
+    <li><b>YouTube (youtube-nocookie.com)</b>: only after you tap Watch trailer, to play it. Before that, nothing is loaded from YouTube, not even a thumbnail. Once a trailer plays, YouTube’s player handles that video under Google’s own privacy policy.</li>
     <li><b>Streaming services</b>: only when you tap Play.</li>
   </ul>
 
@@ -61,7 +62,7 @@
   <p><b>What is counted</b></p>
   <ul>
     <li><b>Page views</b>: only the kind of page, with any ids removed (for example “/title/movie”, never which title) and no search text in the address.</li>
-    <li><b>Feature use</b>: the name of a feature plus a few small, non-identifying details. For example: search was used (never what you searched for); which streaming service’s Play button was tapped; which rating button was used (never for which title); a title was added to or removed from Watchlist, Watched or a custom list (never the list’s name or its titles); what kind of share and how; an import started or finished, with counts; a Tonight run, with the AI engine, the minutes chosen, whether discovery was on and whether you typed something (never what you typed); onboarding finished, with counts; Google Drive connected or failed; keys were saved (the fact only, never the key); notes were saved (which field, never the content); an episode was marked; a custom title was added, edited or deleted; a “Feeling lucky” shuffle, a review opened, a tap on your own watch link, Tonight feedback taps (never which title), the clipboard search being used (never the text), quiet Google sign-in renewals, your year recap being opened and its picture shared or saved (only how, never what it showed), and the Share menu being used to open MovieMango (only that it happened, never what was shared).</li>
+    <li><b>Feature use</b>: the name of a feature plus a few small, non-identifying details. For example: search was used (never what you searched for); which streaming service’s Play button was tapped; which rating button was used (never for which title); a title was added to or removed from Watchlist, Watched or a custom list (never the list’s name or its titles); what kind of share and how; an import started or finished, with counts; a Tonight run, with the AI engine, the minutes chosen, whether discovery was on and whether you typed something (never what you typed); onboarding finished, with counts; Google Drive connected or failed; keys were saved (the fact only, never the key); notes were saved (which field, never the content); an episode was marked; a custom title was added, edited or deleted; a “Feeling lucky” shuffle, a review opened, a tap on your own watch link, Tonight feedback taps (never which title), the clipboard search being used (never the text), quiet Google sign-in renewals, your year recap being opened and its picture shared or saved (only how, never what it showed), a trailer being played (only that it happened, never which title), and the Share menu being used to open MovieMango (only that it happened, never what was shared).</li>
   </ul>
   <p><b>What is never sent</b>: titles, list names or contents, search words, moods or anything you type, your notes or links, ratings tied to titles, API keys, your Google account email, or anything from your Drive.</p>
   <p><b>Advertising is off.</b> Ads storage, ad personalisation, ad user data and Google signals are all switched off, and the data is not used for ads.</p>

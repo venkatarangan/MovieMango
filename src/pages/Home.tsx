@@ -4,13 +4,16 @@ import CasinoRoundedIcon from '@mui/icons-material/CasinoRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { Autocomplete, Avatar, Box, Button, Card, CardActionArea, CardContent, CircularProgress, InputAdornment, Skeleton, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router';
 import { img, mediaTypeOf, searchMulti, snapshotFromList, type TmdbListItem } from '../api/tmdb';
 import { ErrorNote, SectionTitle } from '../components/common';
-import PosterCard, { Poster, PosterRow } from '../components/PosterCard';
+import PosterCard, { Poster } from '../components/PosterCard';
+import Shelf, { ShelfSkeleton } from '../components/Shelf';
 import SafeBoundary from '../components/SafeBoundary';
 import { QuickActions } from '../components/TitleActions';
+import HomeRow from '../components/HomeRow';
+import { InTheatresRow, NewOnServicesRow, StreamDigest } from '../components/WhatsNew';
 import { PlayButtons } from '../components/WhereToWatch';
 import { useAllItems, useShowsInProgress } from '../db/items';
 import { useFavouritePeople } from '../db/people';
@@ -20,7 +23,7 @@ import { episodeLabel } from '../lib/episodes';
 import { formatRuntime } from '../lib/format';
 import { languageName } from '../lib/languages';
 import { serviceByKey } from '../lib/providers';
-import { fillSlots } from '../lib/slots';
+import { useSlots } from '../lib/useSlots';
 import type { MediaType, TitleSnapshot, UserItem } from '../lib/types';
 import { favouritesShelf, languageShelf, randomShelf, streamingNow, worldShelf } from '../reco/home';
 import { buildRecap, recapSeason, recapYear } from '../lib/yearRecap';
@@ -43,22 +46,6 @@ const forNow = () => {
 const metaLine = (s: TitleSnapshot) => [s.year, s.type === 'tv' ? 'Series' : 'Movie', languageName(s.originalLanguage)].filter(Boolean).join(' · ');
 
 const keyOf = (s: TitleSnapshot) => `${s.type}:${s.tmdbId}`;
-
-/**
- * The first `size` candidates that aren't hidden. When a shown title becomes hidden (saved,
- * watched, 👎), the next candidate takes its slot and the others stay put; Undo brings it back.
- * A new list starts over.
- */
-function useSlots<T>(list: T[], key: (t: T) => string, hidden: Set<string>, size: number): T[] {
-  const keys = list.map(key);
-  const state = useRef({ id: '', slots: [] as string[][] });
-  const id = keys.join('|');
-  if (state.current.id !== id) state.current = { id, slots: [] };
-  const { slots, shown } = fillSlots(state.current.slots, keys, hidden, size);
-  state.current.slots = slots;
-  const byKey = new Map(list.map((t, i) => [keys[i], t]));
-  return shown.map((k) => byKey.get(k)!);
-}
 
 function useDebounced<T>(value: T, ms: number) {
   const [v, setV] = useState(value);
@@ -259,41 +246,6 @@ function FeelingLucky({ settings, items }: { settings: Settings; items: UserItem
   );
 }
 
-function Shelf({ title, to, children, empty, note }: { title: string; to?: string; children: ReactNode; empty?: boolean; note?: string }) {
-  if (empty) return null;
-  return (
-    <Box component="section">
-      <SectionTitle
-        action={
-          to && (
-            <Button component={RouterLink} to={to} size="small" endIcon={<ArrowForwardRoundedIcon />}>
-              See all
-            </Button>
-          )
-        }
-      >
-        {title}
-      </SectionTitle>
-      {note && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: -1, mb: 1.5 }}>
-          {note}
-        </Typography>
-      )}
-      <PosterRow>{children}</PosterRow>
-    </Box>
-  );
-}
-
-function ShelfSkeleton() {
-  return (
-    <PosterRow>
-      {Array.from({ length: 7 }, (_, i) => (
-        <Skeleton key={i} variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: '2 / 3' }} />
-      ))}
-    </PosterRow>
-  );
-}
-
 function RandomShelf({ type, settings, hidden, seed }: { type: MediaType; settings: Settings; hidden: Set<string>; seed: number }) {
   const shelf = useQuery({ queryKey: ['shelf', type, seed, settings.services, settings.languages], queryFn: () => randomShelf(type, settings, seed), enabled: !!settings.tmdbToken });
   const list = useSlots(shelf.data ?? [], keyOf, hidden, SHELF_SIZE);
@@ -422,6 +374,9 @@ export default function Home() {
     };
   }, [items]);
 
+  // In theatres keeps your watchlist (you may want to see when it starts streaming); only watched and 👎 are hidden.
+  const seenKeys = useMemo(() => new Set((items ?? []).filter((i) => i.lists.includes('watched') || i.rating === 'dislike').map((i) => i.key)), [items]);
+
   if (!settings || !items) return null;
 
   return (
@@ -439,6 +394,15 @@ export default function Home() {
 
       <ContinueWatching />
       <StreamingShelf settings={settings} items={items} />
+      <SafeBoundary name="stream-digest">
+        <StreamDigest items={items} />
+      </SafeBoundary>
+      <HomeRow id="new-on-services">
+        <NewOnServicesRow settings={settings} hidden={hidden} />
+      </HomeRow>
+      <HomeRow id="in-theatres">
+        <InTheatresRow settings={settings} hidden={seenKeys} />
+      </HomeRow>
       <RandomShelf type="movie" settings={settings} hidden={hidden} seed={seed} />
       <RandomShelf type="tv" settings={settings} hidden={hidden} seed={seed + 1} />
       <FavouritesShelf settings={settings} hidden={hidden} seed={seed} />

@@ -72,9 +72,10 @@ export default function About() {
         What else it does
       </Typography>
       <Box component="ul" sx={{ pl: 2.5, my: 0, '& li': { mb: 0.75 } }}>
-        <li><b>Home</b>: search, three “Feeling lucky?” picks, shows to continue, and watchlist titles that are now on your services.</li>
+        <li><b>Home</b>: search, three “Feeling lucky?” picks, shows to continue, watchlist titles that are now on your services, films that came to your services in the last month, what’s in cinemas now, and which of your saved titles arrived on or left your services.</li>
         <li><b>Lists</b>: Watchlist, Watched and up to 50 of your own, with 👎 👍 ❤️ ratings, TV episode progress, and sorting (name, year, genre, TMDB rating) and filters.</li>
         <li><b>Discover</b>: browse any genre, try world picks and a new language every week, see a film’s series in order, and search for actors and directors as well as titles. A person’s page lists everything they made and which of it streams on your services.</li>
+        <li><b>Trailers</b>: watch a title’s trailer right on its page. YouTube is contacted only when you tap Watch trailer; before that, nothing is loaded from it.</li>
         <li><b>Your year</b>: a recap of what you watched this year (on Home in December and January, and under Library → Watched any time), worked out from the dates you marked titles Watched, with a picture card to share (made on your phone; it has no posters).</li>
         <li><b>Favourite people</b>: tap the heart on an actor or director to keep them in Library → People. It adds nothing to your lists; it only nudges your picks toward their work.</li>
         <li><b>Where to watch</b>: filter any list or browse page by streaming service, see service logos on posters, and keep your own watch link and notes on a saved title.</li>

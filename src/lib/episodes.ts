@@ -103,4 +103,9 @@ export function todayIso(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** Local date `days` before `d`, as YYYY-MM-DD. */
+export function isoDaysAgo(days: number, d = new Date()) {
+  return todayIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - days));
+}
+
 export const hasAired = (airDate: string | null | undefined, today = todayIso()) => !!airDate && airDate <= today;

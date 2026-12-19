@@ -70,6 +70,12 @@ function tmdb(path: string, search: URLSearchParams) {
   // Discover has many pages, like the real thing (browse pages show 100 at a time).
   const many = (p: ReturnType<typeof page>) => ({ ...p, page: Number(search.get('page') ?? 1), total_pages: 40, total_results: 800 });
   if (path.startsWith('/discover/tv')) return many(page(Array.from({ length: 12 }, (_, i) => 200 + i + langOffset + Number(search.get('page') ?? 1) * 20)));
+  // What's new (Home): digital releases (type 4) are 700-709 plus two titles that aren't on the user's services (901 nowhere, 902 ZEE5);
+  // theatrical (2|3) are 720-731. Other discover queries are unchanged.
+  if (path.startsWith('/discover/movie') && search.get('with_release_type')) {
+    const type = search.get('with_release_type') ?? '';
+    return type === '4' ? page([...Array.from({ length: 10 }, (_, i) => 700 + i), 901, 902]) : page(Array.from({ length: 12 }, (_, i) => 720 + i));
+  }
   if (path.startsWith('/discover/movie')) {
     const offset = langOffset + (Number(search.get('page') ?? 1) - 1) * 20 + (search.get('sort_by')?.includes('vote_average') ? 40 : 0) + (search.get('primary_release_date.lte') ? 80 : 0);
     return many(page(Array.from({ length: 20 }, (_, i) => 100 + i + offset)));
@@ -110,6 +116,8 @@ function tmdb(path: string, search: URLSearchParams) {
   }
   // Franchise: films 101 and 102 belong to "Starfall Collection" (103 has no date yet).
   if (path === '/collection/500') return { id: 500, name: 'Starfall Collection', parts: [{ ...title(102), release_date: '2019-06-01' }, { ...title(101), release_date: '2015-06-01' }, { ...title(103), release_date: '' }] };
+  const vm = path.match(/^\/(movie|tv)\/(\d+)\/videos$/);
+  if (vm) return { id: Number(vm[2]), results: Number(vm[2]) === 104 ? [{ key: 'tamil123456', site: 'YouTube', type: 'Trailer', official: true, name: 'Tamil trailer', iso_639_1: 'ta', published_at: '2026-02-01T00:00:00.000Z' }] : [] };
   if (path.startsWith('/find/')) return { movie_results: [title(105)], tv_results: [] };
   if (path.startsWith('/search') && search.get('query')?.includes('zzz')) return page([]);
   // Multi-search with people: a name query ("Meera") ranks the person first, then a film they are in.
@@ -138,7 +146,8 @@ function tmdb(path: string, search: URLSearchParams) {
       episode_run_time: m[1] === 'tv' ? [42] : undefined,
       tagline: 'Every choice has a sequel.',
       credits: { cast: Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: ['Nayanthara', 'Fahadh Faasil', 'Tabu', 'Vijay Sethupathi', 'Sai Pallavi', 'Irrfan Khan', 'Revathi', 'Nawazuddin S.'][i], character: 'Role', profile_path: null })), crew: [{ id: 99, name: 'Vetrimaaran', job: 'Director' }] },
-      videos: { results: [{ key: 'abc', site: 'YouTube', type: 'Trailer', official: true, name: 'Trailer' }] },
+      // 104 has no English trailer appended; its Tamil one comes from /videos (the fallback).
+      videos: { results: id === 104 ? [] : [{ key: 'abcdef12345', site: 'YouTube', type: 'Trailer', official: true, name: 'Trailer', iso_639_1: 'en', published_at: '2026-01-01T00:00:00.000Z' }] },
       'watch/providers': { results: { IN: watchProviders(id) } },
       release_dates: { results: [{ iso_3166_1: 'IN', release_dates: [{ certification: id % 4 ? 'UA' : 'U' }] }] },
       keywords: { keywords: [] },

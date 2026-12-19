@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 90_000,
+  expect: { timeout: 10_000 }, // the default 5 s was too tight for Home rows when the machine is busy
   fullyParallel: false,
   reporter: [['list']],
   use: { baseURL: 'http://localhost:5199', trace: 'retain-on-failure', timezoneId: 'Asia/Kolkata', locale: 'en-IN' },

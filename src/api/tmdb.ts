@@ -71,6 +71,16 @@ export interface TmdbEpisode {
   still_path?: string | null;
 }
 
+export interface TmdbVideo {
+  key: string;
+  site: string;
+  type: string;
+  official?: boolean;
+  name: string;
+  iso_639_1?: string;
+  published_at?: string;
+}
+
 export interface TmdbDetails extends TmdbListItem {
   genres: { id: number; name: string }[];
   runtime?: number | null;
@@ -88,7 +98,7 @@ export interface TmdbDetails extends TmdbListItem {
     crew: { id: number; name: string; job: string }[];
   };
   created_by?: { id: number; name: string }[];
-  videos?: { results: { key: string; site: string; type: string; official?: boolean; name: string }[] };
+  videos?: { results: TmdbVideo[] };
   'watch/providers'?: { results: Record<string, TmdbRegionProviders> };
   release_dates?: { results: { iso_3166_1: string; release_dates: { certification: string }[] }[] };
   content_ratings?: { results: { iso_3166_1: string; rating: string }[] };
@@ -318,6 +328,15 @@ export function discover(type: MediaType, params: Record<string, string | number
 /** The films of a series (one call per collection, kept 30 days). */
 export function getCollection(id: number) {
   return tmdbGet<TmdbCollection>(`/collection/${id}`, { language: TMDB_LANGUAGE }, 30 * DAY, { swrMs: 60 * DAY });
+}
+
+/**
+ * Videos in English, no language, and the title's own language. Details carry only English-tagged videos
+ * (`language=en-US`), and many Indian films tag their trailers `ta` or `hi`, so this is the fallback.
+ */
+export function getVideos(type: MediaType, id: number, lang?: string) {
+  const include = ['en', 'null', ...(lang && lang !== 'en' ? [lang] : [])].join(',');
+  return tmdbGet<{ results: TmdbVideo[] }>(`/${type}/${id}/videos`, { include_video_language: include }, 7 * DAY, { swrMs: 30 * DAY });
 }
 
 export function getWatchProviderCatalogue(type: MediaType, region: string) {

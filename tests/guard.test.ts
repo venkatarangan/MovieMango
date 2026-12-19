@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchJson, quietly, timeoutSignal, withTimeout } from '../src/lib/guard';
-import { lsGet, lsSet, ttlGet, ttlSet } from '../src/lib/ttlStore';
+import { lsGet, lsRemove, lsSet, ttlGet, ttlSet } from '../src/lib/ttlStore';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -77,5 +77,17 @@ describe('ttlStore', () => {
   it('ignores values of the wrong shape', () => {
     localStorage.setItem('mm.s', JSON.stringify('plain'));
     expect(ttlGet('mm.s')).toBeUndefined();
+  });
+});
+
+describe('lsRemove', () => {
+  it('removes a value, and never throws when storage is blocked', () => {
+    lsSet('mm.x', 1);
+    lsRemove('mm.x');
+    expect(lsGet('mm.x')).toBeUndefined();
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(() => lsRemove('mm.x')).not.toThrow();
   });
 });

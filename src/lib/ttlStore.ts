@@ -24,6 +24,14 @@ export function lsSet(key: string, value: unknown): boolean {
   }
 }
 
+export function lsRemove(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
 interface Stamped<T> {
   v: T;
   exp: number;

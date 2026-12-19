@@ -1,7 +1,6 @@
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
-import PlayCircleRoundedIcon from '@mui/icons-material/PlayCircleRounded';
 import { Alert, Avatar, Box, Button, Card, CardContent, Chip, CircularProgress, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -22,6 +21,7 @@ import { MangoBadge } from '../components/Mango';
 import PosterCard, { Poster, PosterRow, ScrollRow } from '../components/PosterCard';
 import ReviewReader from '../components/ReviewReader';
 import ShareButton from '../components/ShareButton';
+import TrailerButton from '../components/TrailerButton';
 import { WhereToWatch } from '../components/WhereToWatch';
 import { useItem } from '../db/items';
 import { useSettings } from '../db/settings';
@@ -86,7 +86,6 @@ function TmdbTitle() {
   const directors = type === 'tv' ? (d.created_by ?? []).map((c) => ({ id: c.id, name: c.name })) : (d.credits?.crew ?? []).filter((c) => c.job === 'Director');
   const director = directors.map((p) => p.name).join(', ') || undefined;
   const cast = d.credits?.cast.slice(0, 12) ?? [];
-  const trailer = d.videos?.results.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ?? d.videos?.results.find((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
   const recs = (d.recommendations?.results ?? []).filter((r) => r.poster_path).slice(0, 18);
   const meta = [
     snap.year,
@@ -190,11 +189,9 @@ function TmdbTitle() {
             <ListActions snap={snap} />
           </Box>
           <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-            {trailer && (
-              <Button href={`https://www.youtube.com/watch?v=${trailer.key}`} target="_blank" rel="noopener noreferrer" startIcon={<PlayCircleRoundedIcon />} variant="outlined" color="inherit">
-                Trailer
-              </Button>
-            )}
+            <SafeBoundary name="trailer">
+              <TrailerButton type={type} id={id} title={snap.title} videos={d.videos?.results} lang={d.original_language} />
+            </SafeBoundary>
             <ShareButton title={snap.title} filename={safeFilename(`${snap.title}${snap.year ? `-${snap.year}` : ''}`)} build={exportText} what="title" />
           </Box>
         </Box>

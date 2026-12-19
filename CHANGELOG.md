@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 (2026-12-19)
+
+- **New on your services.** A Home row of films that came to streaming in India in the last 30 days and are on one of your services, with the service names under each poster. It only looks at the past (TMDB's dates for upcoming Indian streaming releases are mostly empty), checks at most 12 titles, and the checks are saved so posters get their logos for free. If nothing matches, or TMDB doesn't answer, the row just isn't there.
+- **In theatres now.** A row of films released in Indian cinemas in the last 8 weeks. A service logo appears on a poster once it starts streaming. Titles you've watched or marked 👎 are hidden; your watchlist stays, so you can see when one lands.
+- **Changes on your services.** A small card on Home: "▲ Madras Nights is now on Netflix", "▼ Starfall left Prime Video", for the titles you've saved. It uses only what MovieMango has already checked (no extra TMDB calls), says so, and stays for a week or until you dismiss it. Both rows and the card sit after your watchlist row, never above Continue watching.
+- **Trailers on tap.** Titles have a "Watch trailer" button that plays the trailer right on the page. Nothing is loaded from YouTube until you tap (no thumbnail either), and the player is YouTube's privacy-friendly one (youtube-nocookie.com). "Open on YouTube" is there too. Where TMDB's English details have no trailer, MovieMango looks once for one in the film's own language (Tamil, Hindi…). Off when you're offline.
+- Privacy page and `privacy.html` list YouTube (only after you tap) and the new usage count (a trailer played, never which title). About and the README mention both. Both new Home rows and the trailer button are wrapped so a failed lookup hides them instead of showing an error, with a failure test for each (server error, rate limit, no network, bad data, empty answer).
+
 ## 0.8.0 (2026-12-19)
 
 - **Your year in films.** A recap of what you watched this year: titles, films and shows, about how many hours of films, your top genres and languages, a month-by-month strip and the titles you loved. It's on Home in December and January, and under Library → Watched any time (`/year`). It's worked out on your device from the dates you marked titles Watched, so it says plainly what it left out: titles added in bulk (an import or the first-run "tap 10 you love", which all carry the moment you added them, not when you watched), with a switch to include them, and watched titles with no date.
